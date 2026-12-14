@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison Lumière · GLB 导出器（开发工具）</title>
+  <style>
+    html, body { margin: 0; background: #0d1420; color: #cfc7b8; font: 14px/1.6 Consolas, "Microsoft YaHei", monospace; }
+    pre { padding: 24px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <pre id="log">正在加载导出器…</pre>
+  <script src="./exporter.bundle.js"></script>
+  <script>
+    (function () {
+      var out = document.getElementById('log');
+      function paint() {
+        try {
+          var s = window.__EXPORT__.getStatus();
+          out.textContent = '状态：' + s.status + '\n' + s.logs.join('\n') + (s.error ? '\n\n错误：\n' + s.error : '');
+        } catch (e) { /* ignore */ }
+      }
+      setInterval(paint, 250);
+      paint();
+    })();
+  </script>
+</body>
+</html>

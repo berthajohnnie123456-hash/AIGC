@@ -1,0 +1,21 @@
+{
+  "name": "three-sheep-sculpture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "三羊开泰 · 程序化青铜祥云雕塑（Three.js 实时渲染）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  }
+}

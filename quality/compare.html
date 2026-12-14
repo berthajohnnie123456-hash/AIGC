@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forma · TRELLIS 质量对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e35;background:#f4f5f1;font:15px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1360px;margin:auto;padding:28px 4vw 60px}
+small,b,th{font-weight:600}small{font:600 12px/1.5 Consolas,monospace;letter-spacing:2px;color:#117463}
+h1{font-size:clamp(24px,3.3vw,42px);line-height:1.35;margin:10px 0}h2{font-size:21px;margin:25px 0 10px}p{margin:8px 0 16px;color:#475c61}nav,header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin:12px 0}button,a{cursor:pointer;font:inherit;color:#174c48;background:white;border:1px solid #cbd6d1;border-radius:8px;padding:7px 14px;text-decoration:none}button:hover,a:hover{border-color:#087264}button.active,.open{background:#096456;color:#fff;border-color:#096456}section{background:#fff;border-radius:16px;padding:18px;margin:16px 0;border:1px solid #e0e5df}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.orbit{grid-template-columns:repeat(3,1fr)}figure{margin:0;min-width:0}figcaption{display:flex;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap;margin-bottom:7px}figure:last-child b{color:#087462}img{display:block;background:#e8eaec;width:100%;border-radius:10px;aspect-ratio:1}input{accent-color:#087462;flex:1;min-width:140px}
+.wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid #edf0ed}td:first-child,th:first-child{text-align:left}th{color:#607375}tr.win{background:#e0f2e9;color:#005a46}aside{padding:12px 18px;background:#fff5e1;color:#785324;border-radius:8px;margin:16px 0}summary{cursor:pointer;font-weight:bold;color:#096456}dialog{width:min(96vw,1100px);padding:12px;border:0;border-radius:14px}dialog::backdrop{background:#122329dc}dialog div{height:72vh;display:grid;place-items:center;overflow:hidden}dialog nav{margin:6px auto}canvas{display:block}footer{margin:22px 0;color:#526166}
+@media(max-width:750px){main{padding:16px 3vw}.grid{grid-template-columns:repeat(2,1fr)}.orbit{grid-template-columns:repeat(3,1fr);gap:4px}figcaption{font-size:12px}section{padding:10px}button,a{padding:6px 9px;font-size:14px}}
+</style>
+<main>
+<small>FORMA　/　LOCAL 3D REVIEW　·　2026.12.14</small>
+<h1>从参考照片到三维成品</h1>
+<header><nav id="tabs"></nav><nav><button class="open" onclick="inspectModel(subject)">旋转查看成品 ↗</button><a id="glb" download>下载 GLB</a></nav></header>
+<section>
+<header><b id="title"></b><nav id="modes"></nav></header>
+<div id="grid" class="grid"></div>
+<p id="note"></p>
+<div class="wrap" id="scores"></div>
+<aside id="verdict"></aside>
+<details><summary>这些分数如何解读</summary>
+<p>四列图片均按主体最长投影边等比取景。评分使用 384 × 384 正交投影、同一灰底、无附加灯光，展示图加了统一的柔光。全周搜索正向后微调，右侧参考约束为相对正向 22° 至 54°。成品按烘焙姿态复测。三羊允许调整俯仰，别墅固定水平。未标定真实焦距。</p>
+<p>IoU 衡量轮廓交并比。SSIM 在前景并集上平均，F1 允许边缘偏移 2 像素，RGB 误差在交集内归一化。LPIPS 使用 SqueezeNet v0.1 全画幅。可见面建议线为 IoU ≥ 0.75、SSIM ≥ 0.70、LPIPS ≤ 0.30，三项须同时满足。参考照片也参与贴图，外观指标仅代表已知视角的拟合。人工验收待定。</p></details>
+</section>
+<h2>八向环绕</h2>
+<section><header><b id="deg"></b><input type="range" id="angle" min="0" max="7" step="1" value="1" aria-label="环绕角度"><button onclick="step(-1)">←</button><button onclick="step(1)">→</button></header><div id="orbit" class="grid orbit"></div><p id="unknown"></p></section>
+<h2>网格与支撑</h2>
+<section><div class="wrap" id="mesh"></div><p id="topology"></p></section>
+<h2>采样记录</h2>
+<section><div id="runs" class="wrap"></div><p id="selection"></p>
+<details><summary>从图像条件到网格和贴图</summary>
+<p>前景与视图拆分 → DINOv2 编码 → 稀疏结构流生成体素位置 → SLAT 流在占用位置生成局部特征 → FlexiCubes 提取网格，高斯解码提供局部颜色 → 参考视角拟合与候选排序 → 减面、针对样本的几何修正、拓扑清理 → UV 展开与 2K 底色烘焙。</p>
+<p>候选比较先于手工配准和照片投影。逐视角计算 45% IoU、25% SSIM、20% 边缘 F1 和 10% 色彩相似度的加权和，等权平均后对支撑异常和碎片扣分。LPIPS 作为独立复测。耗时为各候选的采样及解码记录，未计共用图像编码、排队、静态渲染与网格后处理。峰值为 PyTorch 分配量。</p></details>
+</section>
+<footer>本地离线报告 · 本轮未调用 Tripo · 原始模型与素材保留</footer>
+</main>
+<dialog id="viewer"><nav><b>拖动旋转，滚轮缩放</b><button data-reset>复位</button><button onclick="el('viewer').close()">关闭</button></nav><div></div></dialog>
+<!--MODELS-->
+<script src="viewer.js"></script>
+<script>
+const data=/*RESULTS*/, el=id=>document.getElementById(id), fmt=n=>n.toFixed(3)
+let subject='sheep',v=0,mode='color'
+function tabs(id,arr,current,fn){
+ el(id).replaceChildren(...arr.map(([k,label])=>{const b=document.createElement('button');b.textContent=label;b.className=k===current?'active':'';b.onclick=()=>fn(k);return b}))
+}
+function table(id,head,rows){
+ const cell=(row,tag)=>row.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')
+ el(id).innerHTML='<table><thead><tr>'+cell(head,'th')+'</tr></thead><tbody>'+rows.map(([r,w])=>'<tr class="'+(w?'win':'')+'">'+cell(r,'td')+'</tr>').join('')+'</tbody></table>'
+}
+function figure(k,title,metric,file){return '<figure><figcaption><b>'+title+'</b>'+metric+'</figcaption><img src="'+subject+'/'+(k?k+'/':'')+file+'.jpg" alt="'+title+'"></figure>'}
+function step(dir){el('angle').value=(+el('angle').value+dir+8)%8;spin()}
+function spin(){
+ let i=+el('angle').value
+ el('deg').textContent=(i*45)+'°　俯视 10°'
+ el('orbit').innerHTML=data[subject].items.filter(r=>!r.raw).map(r=>figure(r.key,r.name,'','spin'+i)).join('')
+}
+el('angle').oninput=spin
+function draw(){
+ let d=data[subject],p=d.items.at(-1),s=p.views[v],ok=s.iou>=.75&&s.ssim>=.7&&s.lpips<=.3
+ tabs('tabs',[['sheep0','三羊雕塑'],['villa0','欧式别墅 · 正面'],['villa1','欧式别墅 · 右前方']],subject+v,k=>{subject=k.slice(0,-1);v=+k.slice(-1);draw()})
+ tabs('modes',[['color','带贴图'],['clay','白模']],mode,k=>{mode=k;draw()})
+ el('title').textContent='参考轮廓 IoU　'+fmt(d.items[0].views[v].iou)+' → '+fmt(s.iou)
+ el('glb').href=subject+'/final.glb';el('glb').download=subject+'-trellis.glb'
+ el('grid').innerHTML=figure('','参考照片','前景','ref'+v)+d.items.filter(r=>!r.raw).map(r=>figure(r.key,r.name,fmt(r.views[v].iou),mode+v)).join('')
+ el('note').textContent=d.note
+ table('scores',['模型','相机方向','IoU ↑','SSIM ↑','LPIPS ↓','边缘 F1 ↑','RGB 误差 ↓'],d.items.map(r=>{let t=r.views[v];return [[r.name,t.angles.join('° / ')+'°',...[t.iou,t.ssim,t.lpips,t.edge,t.mae].map(fmt)],r===p]}))
+ el('verdict').textContent=(ok?'该参考视角的三项指标达到建议线。':'该视角仍未达标，SSIM 低于 0.70。')+' '+d.findings[v]
+ spin()
+ el('unknown').textContent=d.unknown
+ table('mesh',['模型','三角面','连通块','疑似悬空块','支撑投影','大小'],d.items.map(r=>{let g=r.mesh;return [[r.name,g.triangles.toLocaleString(),g.components,g.detached,g.supported?'在范围内':'范围外或不足',(g.size/1e6).toFixed(2)+' MB'],r===p]}))
+ el('topology').textContent='成品按位置合并 UV 接缝后，'+(d.topology.volume?'网格闭合且绕序一致':'需复查闭合性')+'，重复面 '+d.topology.duplicates+'，退化面 '+d.topology.degenerate+'，检出自相交面 '+d.topology.intersection_faces+'。支撑检查使用表面面积加权中心及底部 1% 范围的凸包，疑似悬空块仅统计未触底且至少有 100 个顶点的分离部分。未模拟实际受力。'
+ table('runs',['编号','种子','步数','引导强度','融合策略','活跃格','得分 ↑','耗时 / 秒','峰值 MiB'],d.runs)
+ el('selection').textContent=d.selection
+}
+draw()
+</script></html>

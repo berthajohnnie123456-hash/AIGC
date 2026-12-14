@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forma · 破面与断面修复记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1ed;color:#193a3d;font:15px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:1260px;margin:auto;padding:32px 4vw 60px}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}
+small{font:600 12px/1.6 Consolas,monospace;letter-spacing:2px;color:#087360}h1{font-size:clamp(26px,4vw,42px);letter-spacing:.02em;margin:5px 0 16px}h2{font-size:21px;margin:4px 0 12px}p{color:#486165;margin:10px 0}
+a,button{font:inherit;color:#1e4e4b;border-radius:8px;border:1px solid #bbcbc3;background:white;cursor:pointer;padding:7px 14px;text-decoration:none}button:hover,a:hover{border-color:#147261}button.on,.primary{background:#07685a;color:white;border-color:#07685a}
+section{background:white;padding:18px;border-radius:14px;border:1px solid #d7e0da;margin:18px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:8px 0 0}img{width:100%;border-radius:8px;display:block}figcaption{font-weight:bold;margin:4px 0 9px}figure+figure figcaption{color:#08705c}
+aside{border-left:4px solid #b58132;padding:12px 18px;background:#fcf5e5;color:#77521f}
+table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:9px 6px;border-bottom:1px solid #e6ede9}td:first-child,th:first-child{text-align:left}th{color:#507173}td:last-child{color:#046451;font-weight:600}.scroll{overflow:auto}summary{cursor:pointer;font-weight:600}input{flex:1;min-width:120px;accent-color:#07685a}
+dialog{width:min(96vw,1050px);border:0;border-radius:16px;padding:14px}dialog::backdrop{background:#10282cdd}dialog div{height:71vh;display:grid;place-items:center;overflow:hidden}dialog nav{margin:6px 0}footer{color:#57736c;font-size:13px}
+@media(max-width:680px){main{padding:18px 3vw}section{padding:10px}button,a{padding:6px 9px;font-size:13px}.pair{gap:6px}td,th{font-size:13px}}
+</style>
+<main>
+<small>FORMA　 /　 MESH REPAIR　 ·　 2026.12.14</small>
+<h1>破面与断面修复</h1>
+<header><nav id="subjects"></nav><nav><button class="primary" onclick="inspectModel(subject)">旋转查看成品</button><a download id="file">下载 GLB</a></nav></header>
+<section>
+<header><nav id="zones"></nav><nav id="modes"></nav></header>
+<p id="desc"></p>
+<div id="compare" class="pair"></div>
+</section>
+<aside id="caveat"></aside>
+<section><h2>整体验证</h2>
+<header><nav id="preset"></nav><nav><button onclick="turn(-1)">←</button><b id="degrees"></b><button onclick="turn(1)">→</button></nav></header>
+<div id="full" class="pair"></div>
+<p>箭头同步切换 8 个方向，每次转动 45°，俯视 10°。上方的白模、纹理、线框开关同时控制两组画面。线框只显示当前可见三角面。</p></section>
+<section><header><h2>网格剖面</h2><nav id="slices"></nav></header><p id="plane"></p><div id="cuts" class="pair"></div>
+<p>深色为平面切过的实体，浅色为外部或空腔。截面直接由导出的三角网格计算，填补范围根据已有外轮廓推定。</p></section>
+<section><h2>几何复检</h2><div id="metrics" class="scroll"></div>
+<details open><summary>如何理解薄层与底面指标</summary>
+<p>模型最长边统一为 2。八向薄层占比为每个 640² 视角中，沿视线从首次进入到首次离开实体的距离小于 0.01 的有效像素占比，再取八向平均。该值会计入轮廓边缘、薄饰件和掠射角，只用于对比局部薄壳。</p>
+<p>近底面占比取 800² 仰视图，统计首个交点距离最低处不超过 0.005 的主体像素比例。此值反映底面平整性。网格按位置合并 UV 接缝后复检。支撑按近底面凸包与表面中心投影判断。未做受力仿真或制造公差测试。</p></details>
+</section>
+<section><h2>与原始照片对照</h2><div id="photo" class="scroll"></div><p>相机采用上轮固定姿态。参考图参与了纹理烘焙，图像分数包含同图拟合。建议线为 IoU ≥ 0.75、SSIM ≥ 0.70、LPIPS ≤ 0.30。侧视与背面仍需结合实物核验。</p></section>
+<section><h2>本轮取舍</h2><p>先补薄壳和断口，第一轮覆盖了部分雕纹和窗洞。第二轮改用局部截面，保留细节，但内部仍有空腔。第三轮通过多轴切片和临时封边填补破口，再清理减面产生的交叠三角面。几何从旧网格的表面重新提取，顶点编号和 UV 已改变。贴图使用旧模型颜色和原始参考照片，底面使用近似材质。</p></section>
+<footer>本地复核　/　未调用生成引擎　/　原始文件已按 SHA-256 核对</footer>
+</main>
+<dialog id="viewer"><nav><b>拖动旋转，滚轮缩放</b><button data-reset>复位</button><button onclick="el('viewer').close()">关闭</button></nav><div></div></dialog>
+<!--GLBS-->
+<script src="viewer.js"></script>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id),pct=n=>(n*100).toFixed(2)+'%',fmt=n=>n.toFixed(3)
+let subject='villa',zone=0,mode='clay',view=0,slice=0
+function buttons(id,list,val,fn){el(id).replaceChildren(...list.map(([key,t])=>{const b=document.createElement('button');b.textContent=t;b.className=key===val?'on':'';b.onclick=()=>{fn(key);draw()};return b}))}
+function group(id,file){el(id).innerHTML=['before',data[subject].pick].map((s,i)=>'<figure><figcaption>'+(i?'修复后':'修复前')+'</figcaption><img src="'+subject+'/'+s+'/'+file+'" alt="'+s+' '+file+'"></figure>').join('')}
+function table(id,head,rows){const tr=(r,k)=>'<tr>'+r.map(x=>'<'+k+'>'+x+'</'+k+'>').join('')+'</tr>';el(id).innerHTML='<table>'+tr(head,'th')+rows.map(r=>tr(r,'td')).join('')+'</table>'}
+function turn(dir){view=(view>=1&&view<=8)?1+((view-1+dir+8)%8):dir>0?1:8;draw()}
+function draw(){
+ const sheep=subject==='sheep',d=data[subject],a=d.before,b=d[d.pick]
+ buttons('subjects',[['villa','欧式别墅'],['sheep','三羊雕塑']],subject,k=>{subject=k;zone=slice=0;view=0})
+ buttons('modes',[['clay','白模'],['color','纹理'],['wire','线框']],mode,k=>mode=k)
+ buttons('zones',sheep?[[0,'底座断面'],[1,'右侧浮雕']]:[[0,'屋檐破面'],[1,'左侧窗框']],zone,k=>zone=k)
+ buttons('slices',[[0,'横切'],[1,'纵切']],slice,k=>slice=k)
+ buttons('preset',[[0,'正面'],[9,'底面'],[10,'顶面']],view,k=>view=k)
+ el('file').href=subject+'/repaired.glb';el('file').download=subject+'-repaired.glb'
+ el('degrees').textContent=view>0&&view<=8?(view-1)*45+'°':'八向环绕'
+ el('desc').textContent=(sheep?['底部原来向内凹，薄边形成开裂感。按原有截面重建了连续、平整的底面。','移除底部向外伸出的残片，保留靠近底座的凸起和雕纹。']:['原先屋顶与老虎窗之间可看到背景。补入坡屋面后，两处缺口都已封合。','移除上层侧窗中间悬垂的薄片，重建窗间立柱与凹进的窗面。'])[zone]
+ el('plane').textContent='切面位置 '+(sheep?['Y = 0.080','Z = −0.210']:['Y = 1.206','Z = 0.180'])[slice]
+ el('caveat').textContent=sheep?'底部按可见轮廓补齐。原照片没有提供底面形状，部分羊腿与腹部的连接仍较圆钝。':'窗洞和屋檐已补厚。立面装饰仍有部分依靠贴图表现，右前方檐线和窗框仍有错位，未达到 SSIM 建议线。'
+ group('compare',mode+'-zoom'+zone+'.jpg');group('full',mode+view+'.jpg');group('cuts','cut'+slice+'.png')
+ const rows=[['八向薄层占比',pct(a.thin_mean),pct(b.thin_mean)],['近底面占比',pct(a.contact),pct(b.contact)]]
+ if(!sheep)rows.push(['正面上 1/3 封闭透空像素',a.poses[0].upper_void_px,b.poses[0].upper_void_px])
+ for(let [key,title] of [['triangles','三角面'],['components','连通块'],['boundary_loops','边界环'],['intersection_faces','自相交面'],['degenerate','退化面'],['duplicates','重复面'],['detached','疑似悬空块']]) rows.push([title,a[key].toLocaleString(),b[key].toLocaleString()])
+ rows.push(['支撑投影',...[a,b].map(r=>r.supported?'在范围内':'待检查')])
+ table('metrics',['指标','修复前','修复后'],rows)
+ const r=[]
+ for(let i=0;i<a.reference.length;i++)for(let v of [a,b]){const t=v.reference[i];r.push([i?'右前方':'正面',v===a?'修复前':'修复后',fmt(t.iou),fmt(t.ssim),fmt(v.lpips[i])])}
+ table('photo',['视角','版本','IoU ↑','SSIM ↑','LPIPS ↓'],r)
+}
+draw()
+</script></html>

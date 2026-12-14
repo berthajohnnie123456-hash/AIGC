@@ -1,0 +1,16 @@
+fast-simplification==0.2.0
+imageio==2.38.2
+lazy-loader==0.6
+llvmlite==0.44.0
+networkx==3.6.1
+numba==0.61.2
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+packaging==26.4
+pillow==13.0.0
+pymeshfix==0.17.1
+scikit-image==0.25.2
+scipy==1.15.3
+tifffile==2026.3.3
+trimesh==4.12.2
+xatlas==0.0.11

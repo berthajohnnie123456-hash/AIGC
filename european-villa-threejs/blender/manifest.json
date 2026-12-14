@@ -1,0 +1,2241 @@
+{
+  "generatedAt": "2026-12-14T14:43:15.677Z",
+  "sourceProject": "european-villa-threejs",
+  "generator": "Three.js GLTFExporter (browser, binary GLB, trs=true, embedImages=true)",
+  "threeVersion": "0.180.0",
+  "toolVersions": {
+    "node": "v24.16.0",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  "scope": {
+    "format": "glTF 2.0 Binary (.glb)",
+    "waterFeatures": "excluded (fountain basins retained; water surfaces, jets, streams, droplets removed)",
+    "cameraAndLights": "excluded (geometry + materials only)",
+    "animations": "none (static scene)",
+    "instancedMeshes": "baked to plain meshes; flower clusters simplified to low-poly octahedra",
+    "materials": "PBR metallic-roughness with embedded PNG textures; bump maps are not part of glTF and are omitted"
+  },
+  "variants": [
+    {
+      "key": "full",
+      "file": "villa-full-editable.glb",
+      "preview": "previews/full-editable.png",
+      "bytes": 22522332,
+      "mb": 21.48,
+      "sha256": "165907f3fe5371db89fae805e53d42473568a686599cbef46d015a6db01c2c16",
+      "sha256Short": "165907F3FE5371DB",
+      "previewBytes": 1239189,
+      "previewSha256Short": "182F04412651CD9F",
+      "browserStats": {
+        "bytes": 22522332,
+        "nodes": 2420,
+        "meshes": 2265,
+        "meshDefinitions": 2194,
+        "materialsUsed": 38,
+        "materialDefinitions": 38,
+        "textures": 8,
+        "images": 8,
+        "triangles": 401688,
+        "emptyMeshes": 0,
+        "sampleMeshNames": [
+          "shell-mesh",
+          "shell-mesh-01",
+          "shell-mesh-02",
+          "shell-mesh-03",
+          "shell-mesh-04",
+          "shell-mesh-05",
+          "shell-mesh-06",
+          "shell-mesh-07",
+          "shell-mesh-08",
+          "shell-mesh-09",
+          "shell-mesh-10",
+          "shell-mesh-11"
+        ]
+      },
+      "instancedBaked": [
+        {
+          "label": "stone-trim",
+          "instances": 59,
+          "simplified": false,
+          "triangles": 708
+        },
+        {
+          "label": "stone-trim",
+          "instances": 59,
+          "simplified": false,
+          "triangles": 708
+        },
+        {
+          "label": "stone-trim",
+          "instances": 36,
+          "simplified": false,
+          "triangles": 432
+        },
+        {
+          "label": "stone-trim",
+          "instances": 36,
+          "simplified": false,
+          "triangles": 432
+        },
+        {
+          "label": "stone-trim",
+          "instances": 22,
+          "simplified": false,
+          "triangles": 264
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 137,
+          "simplified": true,
+          "triangles": 1096
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 53,
+          "simplified": true,
+          "triangles": 424
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 122,
+          "simplified": true,
+          "triangles": 976
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 48,
+          "simplified": true,
+          "triangles": 384
+        },
+        {
+          "label": "flowers-white",
+          "instances": 137,
+          "simplified": true,
+          "triangles": 1096
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 53,
+          "simplified": true,
+          "triangles": 424
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 122,
+          "simplified": true,
+          "triangles": 976
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 48,
+          "simplified": true,
+          "triangles": 384
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        }
+      ],
+      "merge": null,
+      "structuralValidation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "stats": {
+          "file": "villa-full-editable.glb",
+          "bytes": 22522332,
+          "generator": "THREE.GLTFExporter r180",
+          "gltfVersion": "2.0",
+          "nodes": 2420,
+          "meshNodes": 2265,
+          "meshes": 2194,
+          "primitives": 2194,
+          "triangles": 401688,
+          "materials": 38,
+          "materialNames": [
+            "plinth",
+            "stone-carved",
+            "plinth-dark",
+            "limestone-wall",
+            "stone-trim",
+            "stone-light",
+            "stone-shade",
+            "limestone-smooth",
+            "walnut-dark",
+            "window-glow-2",
+            "walnut",
+            "dark-bronze",
+            "aged-brass",
+            "wrought-iron",
+            "window-glow-1",
+            "window-glow-0",
+            "sconce-glow",
+            "chandelier-bulb",
+            "soil",
+            "bark",
+            "leaf-mid",
+            "leaf-light",
+            "slate-roof",
+            "slate-rib",
+            "roof-edge",
+            "slate-dark",
+            "terracotta",
+            "lawn",
+            "pavers",
+            "pavers-border",
+            "mulch",
+            "boxwood",
+            "leaf-dark",
+            "lamp-glass",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "flowers-white",
+            "flowers-blush"
+          ],
+          "textures": 8,
+          "images": 8,
+          "imageMimeTypes": [
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png"
+          ],
+          "extensionsUsed": [
+            "KHR_materials_emissive_strength"
+          ],
+          "extensionsRequired": [],
+          "accessors": 8454,
+          "bufferViews": 8462,
+          "animations": 0,
+          "cameras": 0,
+          "skins": 0,
+          "externalUris": 0,
+          "rootNodes": 27,
+          "unvisitedNodes": 0,
+          "uniqueMeshTriangles": 377704
+        }
+      },
+      "semanticErrors": [],
+      "blend": {
+        "file": "villa-full-editable.blend",
+        "bytes": 8853625,
+        "mb": 8.44,
+        "sha256": "c08ce36b777bf5fe6a6e3add7cd0cf64ef10141e5921299cc5e170bfec0c4fcc",
+        "sha256Short": "C08CE36B777BF5FE",
+        "preview": "previews/blender-full-editable.png",
+        "previewBytes": 1899896,
+        "previewSha256Short": "67923A4658E4C55D",
+        "importReport": {
+          "ok": true,
+          "variant": "full",
+          "glb": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-full-editable.glb",
+          "blend": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-full-editable.blend",
+          "blenderVersion": "5.3.0",
+          "steps": [
+            "清空默认场景（空工厂设置）",
+            "导入 glTF 2.0: villa-full-editable.glb",
+            "导入完成: {'FINISHED'}（6.25 秒）",
+            "整理集合: {\"01 · 建筑 Architecture\": 1843, \"02 · 庭院 Garden\": 577}",
+            "设置 3D 视口: 10 处 → 材质预览 / 3/4 取景",
+            "统计: 2420 对象（2265 网格 / 155 空物体），401688 三角形，38 材质，8 贴图",
+            "已保存 villa-full-editable.blend（8.44 MB，保存 0.08 秒）"
+          ],
+          "importSeconds": 6.8,
+          "counts": {
+            "objects": 2420,
+            "meshes": 2265,
+            "empties": 155,
+            "otherObjects": 0,
+            "triangles": 401688,
+            "materials": 38,
+            "images": 8,
+            "collections": {
+              "01 · 建筑 Architecture": 1843,
+              "02 · 庭院 Garden": 577
+            },
+            "texts": 1,
+            "cameras": 0,
+            "lights": 0,
+            "actions": 0,
+            "libraries": 0
+          },
+          "materials": [
+            "aged-brass",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "bark",
+            "boxwood",
+            "chandelier-bulb",
+            "dark-bronze",
+            "flowers-blush",
+            "flowers-white",
+            "lamp-glass",
+            "lawn",
+            "leaf-dark",
+            "leaf-light",
+            "leaf-mid",
+            "limestone-smooth",
+            "limestone-wall",
+            "mulch",
+            "pavers",
+            "pavers-border",
+            "plinth",
+            "plinth-dark",
+            "roof-edge",
+            "sconce-glow",
+            "slate-dark",
+            "slate-rib",
+            "slate-roof",
+            "soil",
+            "stone-carved",
+            "stone-light",
+            "stone-shade",
+            "stone-trim",
+            "terracotta",
+            "walnut",
+            "walnut-dark",
+            "window-glow-0",
+            "window-glow-1",
+            "window-glow-2",
+            "wrought-iron"
+          ],
+          "images": [
+            {
+              "name": "Image_0",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_1",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_2",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_3",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_4",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_5",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_6",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_7",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true,
+              "filepath": ""
+            }
+          ],
+          "world": "Lumière · Dusk World",
+          "viewportsTouched": [
+            "Animation/VIEW_3D",
+            "Animation/VIEW_3D",
+            "Geometry Nodes/VIEW_3D",
+            "Layout/VIEW_3D",
+            "Modeling/VIEW_3D",
+            "Scripting/VIEW_3D",
+            "Sculpting/VIEW_3D",
+            "Shading/VIEW_3D",
+            "Texture Paint/VIEW_3D",
+            "UV Editing/VIEW_3D"
+          ],
+          "treeRoots": [
+            [
+              "baked-flowers-blush",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-01",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-02",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-03",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-04",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-05",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-06",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-07",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-08",
+              "MESH"
+            ],
+            [
+              "baked-flowers-blush-09",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-01",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-02",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-03",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-04",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-05",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-06",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-07",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-08",
+              "MESH"
+            ],
+            [
+              "baked-flowers-white-09",
+              "MESH"
+            ]
+          ],
+          "blendBytes": 8853625,
+          "totalSeconds": 7.05
+        },
+        "verifyReport": {
+          "ok": true,
+          "checks": {
+            "文件已实际加载": true,
+            "网格对象数量": true,
+            "材质数量": true,
+            "内嵌贴图数量": true,
+            "贴图全部打包": true,
+            "无空网格": true,
+            "无相机对象": true,
+            "无灯光对象": true,
+            "无动画动作": true,
+            "无外部链接库": true,
+            "包含 README 文本说明": true,
+            "米制单位": true,
+            "Layout 视口为材质预览且已取景": true,
+            "三角形数量正常": true,
+            "EEVEE 实际渲染预览（从已打开的 .blend）": true
+          },
+          "errors": [],
+          "blenderVersion": "5.3.0",
+          "filepath": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-full-editable.blend",
+          "fileLoaded": true,
+          "sceneName": "Maison Lumière · Full",
+          "objects": 2420,
+          "dataObjects": 2420,
+          "meshes": 2265,
+          "empties": 155,
+          "triangles": 401688,
+          "emptyMeshes": [],
+          "numEmptyMeshes": 0,
+          "materialsUsed": 38,
+          "materialNames": [
+            "aged-brass",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "bark",
+            "boxwood",
+            "chandelier-bulb",
+            "dark-bronze",
+            "flowers-blush",
+            "flowers-white",
+            "lamp-glass",
+            "lawn",
+            "leaf-dark",
+            "leaf-light",
+            "leaf-mid",
+            "limestone-smooth",
+            "limestone-wall",
+            "mulch",
+            "pavers",
+            "pavers-border",
+            "plinth",
+            "plinth-dark",
+            "roof-edge",
+            "sconce-glow",
+            "slate-dark",
+            "slate-rib",
+            "slate-roof",
+            "soil",
+            "stone-carved",
+            "stone-light",
+            "stone-shade",
+            "stone-trim",
+            "terracotta",
+            "walnut",
+            "walnut-dark",
+            "window-glow-0",
+            "window-glow-1",
+            "window-glow-2",
+            "wrought-iron"
+          ],
+          "materialNodeSummary": [
+            {
+              "name": "aged-brass",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "backdrop-tree",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "backdrop-tree-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "bark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "boxwood",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "chandelier-bulb",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "dark-bronze",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "flowers-blush",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "flowers-white",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "lamp-glass",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "lawn",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-mid",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "limestone-smooth",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "limestone-wall",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "mulch",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "pavers",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "pavers-border",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "plinth",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "plinth-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "roof-edge",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "sconce-glow",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-rib",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-roof",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "soil",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-carved",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-shade",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-trim",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "terracotta",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "walnut",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "walnut-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-0",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-1",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-2",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "wrought-iron",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            }
+          ],
+          "images": 8,
+          "imagesInfo": [
+            {
+              "name": "Image_0",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_1",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_2",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_3",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_4",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_5",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_6",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_7",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true
+            }
+          ],
+          "unpackedImages": [],
+          "cameras": 0,
+          "lights": 0,
+          "actions": 0,
+          "libraries": 0,
+          "texts": [
+            "README · 使用说明"
+          ],
+          "collections": [
+            [
+              "01 · 建筑 Architecture",
+              1843
+            ],
+            [
+              "02 · 庭院 Garden",
+              577
+            ]
+          ],
+          "unitSystem": "METRIC",
+          "scaleLength": 1,
+          "engine": "BLENDER_EEVEE",
+          "resolution": [
+            1600,
+            1000,
+            100
+          ],
+          "viewTransform": "AgX",
+          "world": "Lumière · Dusk World",
+          "viewport": {
+            "screen": "Layout",
+            "shading": "MATERIAL",
+            "clipEnd": 600,
+            "perspective": "PERSP",
+            "viewDistance": 35.858,
+            "viewLocation": [
+              0.6,
+              -0.2,
+              7.3
+            ],
+            "viewRotation": [
+              0.6521,
+              0.6797,
+              0.2423,
+              0.2325
+            ]
+          },
+          "fileBytes": 8853625,
+          "render": {
+            "ok": true,
+            "seconds": 4.27,
+            "path": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\previews\\blender-full-editable.png",
+            "bytes": 1899896,
+            "resolution": [
+              1600,
+              1000
+            ],
+            "engine": "BLENDER_EEVEE",
+            "note": "临时预览相机/灯光只存在于本脚本内存，不写回 .blend"
+          },
+          "seconds": 4.41
+        }
+      }
+    },
+    {
+      "key": "compact",
+      "file": "villa-lightweight-merged.glb",
+      "preview": "previews/lightweight-merged.png",
+      "bytes": 20502760,
+      "mb": 19.55,
+      "sha256": "2456f85d392c2bf860a5f38a8e568ca6842526523f30d71ad85ee5c236413433",
+      "sha256Short": "2456F85D392C2BF8",
+      "previewBytes": 1239188,
+      "previewSha256Short": "4538705C1063B850",
+      "browserStats": {
+        "bytes": 20502760,
+        "nodes": 68,
+        "meshes": 65,
+        "meshDefinitions": 65,
+        "materialsUsed": 38,
+        "materialDefinitions": 38,
+        "textures": 8,
+        "images": 8,
+        "triangles": 401688,
+        "emptyMeshes": 0,
+        "sampleMeshNames": [
+          "lamp-post-mesh",
+          "lamp-post-01-mesh",
+          "merged-plinth",
+          "merged-stone-carved",
+          "merged-plinth-dark",
+          "merged-limestone-wall",
+          "merged-stone-trim",
+          "merged-stone-light",
+          "merged-stone-shade",
+          "merged-limestone-smooth",
+          "merged-stone-carved-01",
+          "merged-stone-light-01"
+        ]
+      },
+      "instancedBaked": [
+        {
+          "label": "stone-trim",
+          "instances": 59,
+          "simplified": false,
+          "triangles": 708
+        },
+        {
+          "label": "stone-trim",
+          "instances": 59,
+          "simplified": false,
+          "triangles": 708
+        },
+        {
+          "label": "stone-trim",
+          "instances": 36,
+          "simplified": false,
+          "triangles": 432
+        },
+        {
+          "label": "stone-trim",
+          "instances": 36,
+          "simplified": false,
+          "triangles": 432
+        },
+        {
+          "label": "stone-trim",
+          "instances": 22,
+          "simplified": false,
+          "triangles": 264
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 137,
+          "simplified": true,
+          "triangles": 1096
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 53,
+          "simplified": true,
+          "triangles": 424
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 122,
+          "simplified": true,
+          "triangles": 976
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 48,
+          "simplified": true,
+          "triangles": 384
+        },
+        {
+          "label": "flowers-white",
+          "instances": 137,
+          "simplified": true,
+          "triangles": 1096
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 53,
+          "simplified": true,
+          "triangles": 424
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 122,
+          "simplified": true,
+          "triangles": 976
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 48,
+          "simplified": true,
+          "triangles": 384
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        },
+        {
+          "label": "flowers-white",
+          "instances": 108,
+          "simplified": true,
+          "triangles": 864
+        },
+        {
+          "label": "flowers-blush",
+          "instances": 42,
+          "simplified": true,
+          "triangles": 336
+        }
+      ],
+      "merge": {
+        "before": 2265,
+        "after": 65,
+        "mergedBuckets": 63,
+        "failedBuckets": 0,
+        "removed": 2263,
+        "weldedMeshes": 63
+      },
+      "structuralValidation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "stats": {
+          "file": "villa-lightweight-merged.glb",
+          "bytes": 20502760,
+          "generator": "THREE.GLTFExporter r180",
+          "gltfVersion": "2.0",
+          "nodes": 68,
+          "meshNodes": 65,
+          "meshes": 65,
+          "primitives": 65,
+          "triangles": 401688,
+          "materials": 38,
+          "materialNames": [
+            "lamp-glass",
+            "plinth",
+            "stone-carved",
+            "plinth-dark",
+            "limestone-wall",
+            "stone-trim",
+            "stone-light",
+            "stone-shade",
+            "limestone-smooth",
+            "walnut-dark",
+            "window-glow-2",
+            "walnut",
+            "dark-bronze",
+            "aged-brass",
+            "wrought-iron",
+            "window-glow-1",
+            "window-glow-0",
+            "sconce-glow",
+            "chandelier-bulb",
+            "soil",
+            "bark",
+            "leaf-mid",
+            "leaf-light",
+            "slate-roof",
+            "slate-rib",
+            "roof-edge",
+            "slate-dark",
+            "terracotta",
+            "lawn",
+            "pavers",
+            "pavers-border",
+            "mulch",
+            "boxwood",
+            "leaf-dark",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "flowers-white",
+            "flowers-blush"
+          ],
+          "textures": 8,
+          "images": 8,
+          "imageMimeTypes": [
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png",
+            "image/png"
+          ],
+          "extensionsUsed": [
+            "KHR_materials_emissive_strength"
+          ],
+          "extensionsRequired": [],
+          "accessors": 260,
+          "bufferViews": 268,
+          "animations": 0,
+          "cameras": 0,
+          "skins": 0,
+          "externalUris": 0,
+          "rootNodes": 64,
+          "unvisitedNodes": 0,
+          "uniqueMeshTriangles": 401688
+        }
+      },
+      "semanticErrors": [],
+      "blend": {
+        "file": "villa-lightweight-merged.blend",
+        "bytes": 12475408,
+        "mb": 11.9,
+        "sha256": "bc39fa1695ed5375408775fba7b35edcbf673bca9f682d5d4e02be46a129dd88",
+        "sha256Short": "BC39FA1695ED5375",
+        "preview": "previews/blender-lightweight-merged.png",
+        "previewBytes": 1899633,
+        "previewSha256Short": "100BC6D30D25840F",
+        "importReport": {
+          "ok": true,
+          "variant": "compact",
+          "glb": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-lightweight-merged.glb",
+          "blend": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-lightweight-merged.blend",
+          "blenderVersion": "5.3.0",
+          "steps": [
+            "清空默认场景（空工厂设置）",
+            "导入 glTF 2.0: villa-lightweight-merged.glb",
+            "导入完成: {'FINISHED'}（1.34 秒）",
+            "整理集合: {\"Maison Lumière · Lightweight\": 68}",
+            "设置 3D 视口: 10 处 → 材质预览 / 3/4 取景",
+            "统计: 68 对象（65 网格 / 3 空物体），400567 三角形，38 材质，8 贴图",
+            "已保存 villa-lightweight-merged.blend（11.90 MB，保存 0.05 秒）"
+          ],
+          "importSeconds": 1.34,
+          "counts": {
+            "objects": 68,
+            "meshes": 65,
+            "empties": 3,
+            "otherObjects": 0,
+            "triangles": 400567,
+            "materials": 38,
+            "images": 8,
+            "collections": {
+              "Maison Lumière · Lightweight": 68
+            },
+            "texts": 1,
+            "cameras": 0,
+            "lights": 0,
+            "actions": 0,
+            "libraries": 0
+          },
+          "materials": [
+            "aged-brass",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "bark",
+            "boxwood",
+            "chandelier-bulb",
+            "dark-bronze",
+            "flowers-blush",
+            "flowers-white",
+            "lamp-glass",
+            "lawn",
+            "leaf-dark",
+            "leaf-light",
+            "leaf-mid",
+            "limestone-smooth",
+            "limestone-wall",
+            "mulch",
+            "pavers",
+            "pavers-border",
+            "plinth",
+            "plinth-dark",
+            "roof-edge",
+            "sconce-glow",
+            "slate-dark",
+            "slate-rib",
+            "slate-roof",
+            "soil",
+            "stone-carved",
+            "stone-light",
+            "stone-shade",
+            "stone-trim",
+            "terracotta",
+            "walnut",
+            "walnut-dark",
+            "window-glow-0",
+            "window-glow-1",
+            "window-glow-2",
+            "wrought-iron"
+          ],
+          "images": [
+            {
+              "name": "Image_0",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_1",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_2",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_3",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_4",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_5",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_6",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true,
+              "filepath": ""
+            },
+            {
+              "name": "Image_7",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true,
+              "filepath": ""
+            }
+          ],
+          "world": "Lumière · Dusk World",
+          "viewportsTouched": [
+            "Animation/VIEW_3D",
+            "Animation/VIEW_3D",
+            "Geometry Nodes/VIEW_3D",
+            "Layout/VIEW_3D",
+            "Modeling/VIEW_3D",
+            "Scripting/VIEW_3D",
+            "Sculpting/VIEW_3D",
+            "Shading/VIEW_3D",
+            "Texture Paint/VIEW_3D",
+            "UV Editing/VIEW_3D"
+          ],
+          "treeRoots": [
+            [
+              "garden",
+              "EMPTY"
+            ],
+            [
+              "merged-aged-brass",
+              "MESH"
+            ],
+            [
+              "merged-aged-brass-01",
+              "MESH"
+            ],
+            [
+              "merged-aged-brass-02",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree-01",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree-02",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree-light",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree-light-01",
+              "MESH"
+            ],
+            [
+              "merged-backdrop-tree-light-02",
+              "MESH"
+            ],
+            [
+              "merged-bark",
+              "MESH"
+            ],
+            [
+              "merged-boxwood",
+              "MESH"
+            ],
+            [
+              "merged-chandelier-bulb",
+              "MESH"
+            ],
+            [
+              "merged-chandelier-bulb-01",
+              "MESH"
+            ],
+            [
+              "merged-dark-bronze",
+              "MESH"
+            ],
+            [
+              "merged-dark-bronze-01",
+              "MESH"
+            ],
+            [
+              "merged-flowers-blush",
+              "MESH"
+            ],
+            [
+              "merged-flowers-white",
+              "MESH"
+            ],
+            [
+              "merged-lawn",
+              "MESH"
+            ],
+            [
+              "merged-leaf-dark",
+              "MESH"
+            ]
+          ],
+          "blendBytes": 12475408,
+          "totalSeconds": 1.55
+        },
+        "verifyReport": {
+          "ok": true,
+          "checks": {
+            "文件已实际加载": true,
+            "网格对象数量": true,
+            "材质数量": true,
+            "内嵌贴图数量": true,
+            "贴图全部打包": true,
+            "无空网格": true,
+            "无相机对象": true,
+            "无灯光对象": true,
+            "无动画动作": true,
+            "无外部链接库": true,
+            "包含 README 文本说明": true,
+            "米制单位": true,
+            "Layout 视口为材质预览且已取景": true,
+            "三角形数量正常": true,
+            "EEVEE 实际渲染预览（从已打开的 .blend）": true
+          },
+          "errors": [],
+          "blenderVersion": "5.3.0",
+          "filepath": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\villa-lightweight-merged.blend",
+          "fileLoaded": true,
+          "sceneName": "Maison Lumière · Lightweight",
+          "objects": 68,
+          "dataObjects": 68,
+          "meshes": 65,
+          "empties": 3,
+          "triangles": 400567,
+          "emptyMeshes": [],
+          "numEmptyMeshes": 0,
+          "materialsUsed": 38,
+          "materialNames": [
+            "aged-brass",
+            "backdrop-tree",
+            "backdrop-tree-light",
+            "bark",
+            "boxwood",
+            "chandelier-bulb",
+            "dark-bronze",
+            "flowers-blush",
+            "flowers-white",
+            "lamp-glass",
+            "lawn",
+            "leaf-dark",
+            "leaf-light",
+            "leaf-mid",
+            "limestone-smooth",
+            "limestone-wall",
+            "mulch",
+            "pavers",
+            "pavers-border",
+            "plinth",
+            "plinth-dark",
+            "roof-edge",
+            "sconce-glow",
+            "slate-dark",
+            "slate-rib",
+            "slate-roof",
+            "soil",
+            "stone-carved",
+            "stone-light",
+            "stone-shade",
+            "stone-trim",
+            "terracotta",
+            "walnut",
+            "walnut-dark",
+            "window-glow-0",
+            "window-glow-1",
+            "window-glow-2",
+            "wrought-iron"
+          ],
+          "materialNodeSummary": [
+            {
+              "name": "aged-brass",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "backdrop-tree",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "backdrop-tree-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "bark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "boxwood",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "chandelier-bulb",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "dark-bronze",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "flowers-blush",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "flowers-white",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "lamp-glass",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "lawn",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "leaf-mid",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "limestone-smooth",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "limestone-wall",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "mulch",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "pavers",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "pavers-border",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "plinth",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "plinth-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "roof-edge",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "sconce-glow",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-rib",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "slate-roof",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "soil",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-carved",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-light",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-shade",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "stone-trim",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "terracotta",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "walnut",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "walnut-dark",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-0",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-1",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "window-glow-2",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "MIX",
+                "OUTPUT_MATERIAL",
+                "TEX_IMAGE"
+              ],
+              "hasEmission": true
+            },
+            {
+              "name": "wrought-iron",
+              "useNodes": true,
+              "nodeTypes": [
+                "BSDF_PRINCIPLED",
+                "OUTPUT_MATERIAL"
+              ],
+              "hasEmission": true
+            }
+          ],
+          "images": 8,
+          "imagesInfo": [
+            {
+              "name": "Image_0",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_1",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_2",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_3",
+              "size": [
+                256,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_4",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_5",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_6",
+              "size": [
+                512,
+                512
+              ],
+              "packed": true
+            },
+            {
+              "name": "Image_7",
+              "size": [
+                256,
+                256
+              ],
+              "packed": true
+            }
+          ],
+          "unpackedImages": [],
+          "cameras": 0,
+          "lights": 0,
+          "actions": 0,
+          "libraries": 0,
+          "texts": [
+            "README · 使用说明"
+          ],
+          "collections": [
+            [
+              "Maison Lumière · Lightweight",
+              68
+            ]
+          ],
+          "unitSystem": "METRIC",
+          "scaleLength": 1,
+          "engine": "BLENDER_EEVEE",
+          "resolution": [
+            1600,
+            1000,
+            100
+          ],
+          "viewTransform": "AgX",
+          "world": "Lumière · Dusk World",
+          "viewport": {
+            "screen": "Layout",
+            "shading": "MATERIAL",
+            "clipEnd": 600,
+            "perspective": "PERSP",
+            "viewDistance": 35.858,
+            "viewLocation": [
+              0.6,
+              -0.2,
+              7.3
+            ],
+            "viewRotation": [
+              0.6521,
+              0.6797,
+              0.2423,
+              0.2325
+            ]
+          },
+          "fileBytes": 12475408,
+          "render": {
+            "ok": true,
+            "seconds": 2.11,
+            "path": "D:\\360MoveData\\Users\\14772\\Desktop\\AIGC\\european-villa-threejs\\blender\\previews\\blender-lightweight-merged.png",
+            "bytes": 1899633,
+            "resolution": [
+              1600,
+              1000
+            ],
+            "engine": "BLENDER_EEVEE",
+            "note": "临时预览相机/灯光只存在于本脚本内存，不写回 .blend"
+          },
+          "seconds": 2.23
+        }
+      }
+    }
+  ],
+  "browser": {
+    "consoleErrors": [],
+    "consoleWarnings": [
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.",
+      "THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one."
+    ],
+    "exceptions": []
+  },
+  "result": "PASS",
+  "blendConversion": {
+    "generatedAt": "2026-12-14T14:56:30.050Z",
+    "blenderVersion": "5.3.0",
+    "blenderExecutable": "F:\\SteamLibrary\\steamapps\\common\\Blender\\blender.exe",
+    "script": "blender/tools/import_glb_to_blend.py",
+    "verifier": "blender/tools/verify_blend.py",
+    "driver": "blender/tools/build-blends.mjs",
+    "note": "Two GLBs imported with Blender built-in glTF 2.0 importer into clean scenes, saved as compressed .blend, then reopened in a fresh Blender process for inspection and EEVEE preview rendering. Preview camera/lights were temporary in-memory objects and are not saved in the .blend files.",
+    "result": "PASS"
+  }
+}
