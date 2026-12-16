@@ -756,3 +756,58 @@ dialog::backdrop {
     font-size: 19px;
   }
 }
+.auto-check,
+.mesh-panel label,
+.mesh-actions,
+.mesh-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.auto-check {
+  margin-top: 12px;
+  cursor: pointer;
+}
+.auto-check input {
+  accent-color: #b85132;
+}
+.mesh-panel {
+  padding: 18px;
+}
+.mesh-panel label {
+  justify-content: space-between;
+  margin: 14px 0;
+}
+.mesh-panel select {
+  flex: 1;
+  min-width: 0;
+}
+.mesh-panel .outline {
+  width: 100%;
+  justify-content: center;
+}
+.mesh-actions {
+  margin-top: 10px;
+}
+.mesh-actions button {
+  border: 1px solid #e0e3e5;
+  border-radius: 8px;
+  padding: 9px 5px;
+  flex: 1;
+}
+.mesh-actions button:last-child {
+  background: #233438;
+  color: white;
+}
+.mesh-panel p {
+  font-size: 12px;
+  color: #657079;
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+.mesh-placeholder {
+  height: 100%;
+  justify-content: center;
+  color: #69635f;
+}

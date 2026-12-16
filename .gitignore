@@ -9,6 +9,9 @@
 .env.*
 !.env.example
 /tripo_api.txt
+# Local presentations and private recovery folders
+*.pptx
+/AIGC_本地备份/
 /基准素材/
 /基准素材.zip
 # Local reference inputs, screenshots and exported models

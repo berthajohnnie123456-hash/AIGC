@@ -45,7 +45,7 @@ def load_gs():
     return obj.eval().cuda()
 
 
-def pipe_for(images):
+def pipe_for(images, live=False):
     from dinov2.hub.backbones import dinov2_vitl14_reg
 
     pipe = worker.TrellisImageTo3DPipeline()
@@ -70,8 +70,17 @@ def pipe_for(images):
         prepared = []
         for f in files:
             with Image.open(f) as img:
-                prepared.append(pipe.preprocess_image(worker.foreground(img)))
-        cond = pipe.get_cond(prepared)
+                masked = worker.foreground(img).copy()
+            if live:
+                masked.save(f)
+            prepared.append(pipe.preprocess_image(masked))
+        # Keep peak DINO activation memory bounded on 8 GiB devices.
+        if len(prepared) > 2:
+            chunks = [pipe.get_cond(prepared[i : i + 2]) for i in range(0, len(prepared), 2)]
+            cond = dict(chunks[0])
+            cond["cond"] = torch.cat([c["cond"] for c in chunks], dim=0)
+        else:
+            cond = pipe.get_cond(prepared)
         cond["neg_cond"] = cond["neg_cond"][:1]
         conditions[name] = cond
     pipe.models.clear()
@@ -96,26 +105,30 @@ def decode_gs(slat, out, center, factor):
 
 
 @torch.no_grad()
-def execute(root, params, only_gs=False):
+def execute(root, params, only_gs=False, live=False):
     images = {k: sorted((root / k).glob("view*.png")) for k in params}
     if not all(
-        name in {"object", "villa", "sheep"} and 1 <= len(files) <= 2
+        name in {"object", "villa", "sheep"} and 1 <= len(files) <= 6
         for name, files in images.items()
     ):
-        raise ValueError("Expected one or two prepared views per subject")
+        raise ValueError("Expected one to six prepared views per subject")
     start = time.monotonic()
     if not only_gs:
-        pipe, conds = pipe_for(images)
+        pipe, conds = pipe_for(images, live)
         release()
     print("Ready", round(time.monotonic() - start, 2), flush=True)
     cache = {}
     for name, runs in params.items():
+        finalists = None
         for idx, detail in enumerate(runs):
             if not detail:
                 continue
             if idx >= 5:
                 raise ValueError("Candidate limit is five per subject")
             seed, ss_steps, slat_steps, ss_cfg, slat_cfg, mode = detail
+            extreme = mode == "extreme"
+            if extreme and finalists is not None and idx >= len(finalists):
+                break
             folder = root / name / f"c{idx + 1}"
             folder.mkdir(exist_ok=True)
             record = dict(
@@ -148,13 +161,24 @@ def execute(root, params, only_gs=False):
                         json.dump(record, f)
                     cond = conds[name]
                     n = len(images[name])
+                    hints = root / name / "poses.json"
+                    poses = json.loads(hints.read_text()) if hints.exists() else []
+                    if poses and len(poses) != n:
+                        raise ValueError("Camera metadata mismatch")
 
-                    def injection(key, steps, n=n, mode=mode):
-                        return (
-                            pipe.inject_sampler_multi_image(key, n, steps, mode=mode)
+                    def schedule(key, steps, n=n, mode=mode, poses=poses, cond=cond, record=record):
+                        from view_schedule import condition_order
+
+                        order = condition_order(poses, steps) if poses else list(range(n))
+                        record[key + "_views"] = order
+                        conditions = dict(cond)
+                        conditions["cond"] = cond["cond"][order]
+                        ctx = (
+                            pipe.inject_sampler_multi_image(key, len(order), steps, mode=mode)
                             if n > 1
                             else nullcontext()
                         )
+                        return ctx, conditions
 
                     def activate(*keys, pipe=pipe):
                         for key in keys:
@@ -168,16 +192,44 @@ def execute(root, params, only_gs=False):
                         pipe.models.clear()
                         release()
 
-                    activate("sparse_structure_flow_model", "sparse_structure_decoder")
-                    torch.manual_seed(seed)
-                    with injection("sparse_structure_sampler", ss_steps):
-                        coords = pipe.sample_sparse_structure(
-                            cond, sampler_params={"steps": ss_steps, "cfg_strength": ss_cfg}
+                    if extreme:
+                        from extreme import guided, search
+                        from extreme import schedule as phase_schedule
+
+                        if finalists is None:
+                            activate("sparse_structure_flow_model", "sparse_structure_decoder")
+                            finalists = search(
+                                pipe, cond, images[name], poses, root / name, seed, name == "villa"
+                            )
+                        ss, cells, rng = finalists[idx]
+                        coords = torch.from_numpy(cells).cuda()
+                        torch.set_rng_state(rng)
+                        variant = ss["id"] - 1
+                        slat_steps = 36 if variant else 32
+                        slat_cfg = 4.0 if name == "villa" else 5.5
+                        curve = phase_schedule(poses, n, slat_steps, variant, "slat", slat_cfg)
+                        record.update(
+                            ss_id=ss["id"],
+                            seed=ss["seed"],
+                            ss_steps=ss["steps"],
+                            ss_cfg=ss["cfg"],
+                            slat_steps=slat_steps,
+                            slat_cfg=slat_cfg,
+                            slat_curve=curve,
+                            grid=ss["grid"],
                         )
+                    else:
+                        activate("sparse_structure_flow_model", "sparse_structure_decoder")
+                        torch.manual_seed(seed)
+                        ctx, inputs = schedule("sparse_structure_sampler", ss_steps)
+                        with ctx:
+                            coords = pipe.sample_sparse_structure(
+                                inputs, sampler_params={"steps": ss_steps, "cfg_strength": ss_cfg}
+                            )
                     offload()
                     if not len(coords):
                         raise ValueError("Empty structure")
-                    record["initial_cells"] = len(coords)
+                    record["initial_cells"] = ss["initial_cells"] if extreme else len(coords)
                     # Keep the whole shape when limiting active cells on an 8 GiB GPU.
                     # Only coarsen BEFORE SLAT sampling; never truncate a spatial prefix.
                     full = coords
@@ -193,10 +245,18 @@ def execute(root, params, only_gs=False):
                     if len(coords) > 35000:
                         raise ValueError("Spatial budget exceeded")
                     record["cells"] = len(coords)
+                    if live and (not extreme or idx == 0):
+                        from structure_preview import publish
+
+                        publish(coords.cpu().numpy(), root, ROTATE)
                     activate("slat_flow_model")
-                    with injection("slat_sampler", slat_steps):
+                    if extreme:
+                        ctx, inputs = guided(pipe.slat_sampler, curve), cond
+                    else:
+                        ctx, inputs = schedule("slat_sampler", slat_steps)
+                    with ctx:
                         slat = pipe.sample_slat(
-                            cond,
+                            inputs,
                             coords,
                             sampler_params={"steps": slat_steps, "cfg_strength": slat_cfg},
                         )
@@ -249,6 +309,9 @@ def execute(root, params, only_gs=False):
                 )
                 (folder / "result.json").write_text(json.dumps(record, indent=2))
                 print("DONE", name, idx + 1, record, flush=True)
+                if extreme and not only_gs:
+                    del model, vertices, colors
+                    release()
             except Exception as exc:
                 import traceback
 
@@ -269,5 +332,6 @@ if __name__ == "__main__":
     ap.add_argument("plan", type=Path)
     ap.add_argument("--root", type=Path, default=ROOT / "outputs/quality")
     ap.add_argument("--only-gs", action="store_true")
+    ap.add_argument("--live", action="store_true")
     args = ap.parse_args()
-    execute(args.root, json.loads(args.plan.read_text()), args.only_gs)
+    execute(args.root, json.loads(args.plan.read_text()), args.only_gs, args.live)

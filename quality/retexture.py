@@ -17,6 +17,11 @@ def unwrap(folder):
     mesh = trimesh.load(previous / "shape.glb", force="mesh", process=False)
     mesh.vertices = np.load(previous / "relaxed.npy")
     assert mesh.is_volume
+    v, normals, faces, uv = atlas_layout(mesh)
+    np.savez(folder / "layout.npz", v=v, normals=normals, f=faces, uv=uv)
+
+
+def atlas_layout(mesh: trimesh.Trimesh):
     v, f = np.float32(mesh.vertices), np.int32(mesh.faces)
     normals = smooth_normals(v, f)
     atlas = xatlas.Atlas()
@@ -31,8 +36,39 @@ def unwrap(folder):
     remap, faces, uv = atlas[0]
     if atlas.atlas_count != 1:
         raise ValueError("Multiple atlases")
-    np.savez(folder / "layout.npz", v=v[remap], normals=normals[remap], f=np.int32(faces), uv=uv)
-    print("charts", atlas.chart_count, flush=True)
+    return v[remap], normals[remap], np.int32(faces), uv
+
+
+def project_colors(old, pos, normal, fallback):
+    total = np.zeros(len(pos), dtype="f")
+    accum = np.zeros_like(fallback)
+    cameras = (
+        [(a, 0) for a in range(0, 360, 45)]
+        + [(a, e) for e in (-47, 48) for a in (0, 90, 180, 270)]
+        + [(0, 90)]
+    )
+    for pose in cameras:
+        side = 1536 if pose == (0, 0) else 970
+        p, fit = project(old.v, pose, side)
+        ids, w, depth = raster(p, old.f, side, side)
+        vis = ids >= 0
+        rgb = np.zeros((*ids.shape, 3), np.uint8)
+        rgb[vis] = sample(old.texture, interpolate(old.uv, old.f[ids[vis]], w[vis]))
+        # Depth agreement prevents the background or the reverse of a torn
+        # surface being copied onto a newly exposed part of the mesh.
+        cos = normal @ basis(*pose)[2]
+        take = np.flatnonzero(cos > 0.06)
+        coords, _ = project(pos[take], pose, side, fit)
+        err = np.abs(coords[:, 2] - sample(depth, coords))
+        good = err < 0.048
+        take = take[good]
+        weight = cos[take] ** 2 / (1 + (err[good] / 0.014) ** 4)
+        if pose == (0, 0):
+            weight *= 4
+        accum[take] += sample(rgb, coords[good]) * weight[:, None]
+        total[take] += weight
+    confidence = np.clip(total * 6, 0, 1)[:, None]
+    return accum / np.maximum(total[:, None], 1e-6) * confidence + fallback * (1 - confidence)
 
 
 def transfer(name, folder, size=2048, dual=False):
@@ -61,35 +97,7 @@ def transfer(name, folder, size=2048, dual=False):
         fallback = np.tile(np.float32([168, 158, 144]), (len(h), 1))
         fallback[h > 1.07] = [80, 73, 81]
         fallback[h > 1.294] = [157, 150, 141]
-    total = np.zeros(len(h), dtype="f")
-    accum = np.zeros_like(fallback)
-    cameras = (
-        [(a, 0) for a in range(0, 360, 45)]
-        + [(a, e) for e in (-47, 48) for a in (0, 90, 180, 270)]
-        + [(0, 90)]
-    )
-    for pose in cameras:
-        side = 1536 if pose == (0, 0) else 970
-        p, fit = project(old.v, pose, side)
-        ids, w, depth = raster(p, old.f, side, side)
-        vis = ids >= 0
-        rgb = np.zeros((*ids.shape, 3), np.uint8)
-        rgb[vis] = sample(old.texture, interpolate(old.uv, old.f[ids[vis]], w[vis]))
-        # Depth agreement prevents the background or the reverse of a torn
-        # surface being copied onto a newly exposed part of the mesh.
-        cos = normal @ basis(*pose)[2]
-        take = np.flatnonzero(cos > 0.06)
-        coords, _ = project(pos[take], pose, side, fit)
-        err = np.abs(coords[:, 2] - sample(depth, coords))
-        good = err < 0.048
-        take = take[good]
-        weight = cos[take] ** 2 / (1 + (err[good] / 0.014) ** 4)
-        if pose == (0, 0):
-            weight *= 4
-        accum[take] += sample(rgb, coords[good]) * weight[:, None]
-        total[take] += weight
-    confidence = np.clip(total * 6, 0, 1)[:, None]
-    color = accum / np.maximum(total[:, None], 1e-6) * confidence + fallback * (1 - confidence)
+    color = project_colors(old, pos, normal, fallback)
     # Re-register observed front details after the base height changes. Do not
     # project onto the reverse or through a nearer surface.
     side = 1280
@@ -147,7 +155,7 @@ def transfer(name, folder, size=2048, dual=False):
         visual=trimesh.visual.TextureVisuals(uv=uv, material=material),
     )
     mesh.export(folder / "model.glb", include_normals=True)
-    print("valid UV ratio", valid.mean(), "observed ratio", np.mean(total > 0.15), flush=True)
+    print("valid UV ratio", valid.mean(), flush=True)
 
 
 if __name__ == "__main__":

@@ -76,7 +76,45 @@ def rank(subject):
     return rows
 
 
-def make_atlas(subject, candidate, budget=150000, calibrate=False):
+def refine_depth(folder, vertices, faces, angles):
+    """With known oblique photos only, constrain depth without deforming the front."""
+    from render import project, raster, reference
+
+    hints = folder.parent / "poses.json"
+    if not hints.exists() or len(angles) < 2:
+        return
+    poses = json.loads(hints.read_text())
+    if poses[0]["origin"] != "source" or poses[0]["angle"] != [0, 0]:
+        return
+    refs = []
+    for i, p in enumerate(poses[: len(angles)]):
+        yaw, pitch = p["angle"]
+        if p["origin"] == "source" and 25 <= abs(yaw) <= 65 and pitch == 0:
+            refs.append((i, yaw, reference(folder.parent / f"view{i}.png", 192)[1]))
+    if not refs:
+        return
+
+    def score(scale):
+        points = vertices * np.float32([1, 1, scale])
+        ious = []
+        for _, yaw, mask in refs:
+            projection, _ = project(points, [yaw, 0], 192)
+            pred = raster(projection, faces, 192, 192)[0] >= 0
+            ious.append(float((pred & mask).sum() / (pred | mask).sum()))
+        return float(np.mean(ious))
+
+    trials = [(z, score(z)) for z in (1.0, 0.95, 1.05, 0.9, 1.1, 0.85, 1.15, 0.8, 1.2)]
+    scale, fit = max(trials, key=lambda row: row[1] - 0.06 * abs(row[0] - 1))
+    if fit < trials[0][1] + 0.015:
+        scale = 1.0
+    else:
+        vertices[:, 2] *= scale
+        for i, yaw, _ in refs:
+            angles[i] = [yaw, 0]
+    (folder / "depth.json").write_text(json.dumps(dict(scale=scale, trials=trials, poses=angles)))
+
+
+def make_atlas(subject, candidate, budget=150000, calibrate=False, preview=False, staged=False):
     from pymeshfix import _meshfix
     from registration import register
     from scipy.spatial import cKDTree
@@ -104,6 +142,19 @@ def make_atlas(subject, candidate, budget=150000, calibrate=False):
     f = np.int32(f)
     angles = [r["angles"] for r in json.loads((folder / "evaluation.json").read_text())]
     adjusted, angles = register(v, folder, angles, calibrate)
+    if staged and subject == "villa":
+        refine_depth(folder, adjusted, f, angles)
+    if preview or staged:
+        import trimesh
+
+        colors = model.color[cKDTree(model.v).query(v)[1]].astype("uint8")
+        fine = trimesh.Trimesh(adjusted.copy(), f, vertex_colors=colors, process=False)
+        fine.apply_translation(-fine.bounds.mean(0))
+        fine.apply_scale(2 / max(fine.extents))
+        fine.apply_translation([0, -fine.bounds[0, 1], 0])
+        fine.export((folder if staged else OUT) / "mesh.glb", include_normals=True)
+        if preview:
+            (OUT / "mesh.ready").touch()
     tree = cKDTree(adjusted)
     repair = _meshfix.PyTMesh(False)
     repair.load_array(adjusted.astype("d"), f)
@@ -115,6 +166,17 @@ def make_atlas(subject, candidate, budget=150000, calibrate=False):
     else:
         repair.clean(max_iters=6, inner_loops=2)
     fixed, f = repair.return_arrays()
+    if staged:
+        import trimesh
+        from relax import relax_vertices
+
+        candidate_mesh = trimesh.Trimesh(fixed, f, process=False)
+        try:
+            fixed = relax_vertices(candidate_mesh)
+            state = "converged"
+        except ValueError:
+            state = "kept_unmodified"
+        (folder / "relax.json").write_text(json.dumps({"state": state}))
     unwrap(folder, tree, v, fixed, f, angles, calibrate, start)
 
 
@@ -161,4 +223,4 @@ if __name__ == "__main__":
     print(rows, flush=True)
     if len(sys.argv) > 2:
         winner = rows[0]["candidate"] if sys.argv[2] == "auto" else sys.argv[2]
-        make_atlas(subj, winner, calibrate="--calibrate" in sys.argv)
+        make_atlas(subj, winner, calibrate="--calibrate" in sys.argv, preview="--live" in sys.argv)

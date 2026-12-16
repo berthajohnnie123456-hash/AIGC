@@ -1,8 +1,10 @@
 import { z } from 'zod'
-export const provider = z.enum(['mock', 'trellis', 'tripo', 'gateway'])
+export const provider = z.enum(['mock', 'trellis', 'tripo', 'gateway', 'codex'])
 export type Provider = z.infer<typeof provider>
 export const health = z.object({
   max_mb: z.number(),
+  repair_ready: z.boolean().default(false),
+  glb_mb: z.number().default(128),
   mode: provider,
   status: z.literal('ok'),
   trellis: z.boolean(),
@@ -16,11 +18,42 @@ const report = z.object({
   lpips: z.number(),
   physics: z.enum(['mock_pass', 'mock_fail']),
 })
+const meshStats = z.object({
+  faces: z.number(),
+  boundary: z.number(),
+  nonmanifold: z.number(),
+  duplicate: z.number(),
+  degenerate: z.number(),
+  intersections: z.number().nullable(),
+  components: z.number(),
+  detached: z.number(),
+  supported: z.boolean(),
+  closed: z.boolean(),
+  winding: z.boolean(),
+  thin: z.number().nullable(),
+  genus: z.number().nullable(),
+  flags: z.array(z.string()),
+})
 export const run = z.object({
   id: z.string().regex(/^(demo|[0-9a-f]{32})$/),
   name: z.string(),
   created: z.string(),
-  mode: provider,
+  mode: provider.or(z.literal('repair')),
+  parent_id: z.string().nullable().optional(),
+  parent_iteration: z.number().nullable().optional(),
+  repair: z
+    .object({
+      category: z.enum(['auto', 'sculpture', 'building', 'general']),
+      state: z.enum(['pending', 'checked', 'review', 'accepted', 'reverted', 'clean', 'failed']),
+      action: z.enum(['inspect', 'local', 'volume']),
+      reason: z.string(),
+      before: meshStats.nullable(),
+      after: meshStats.nullable(),
+      overlaps: z.array(z.number()),
+      fragments: z.number(),
+    })
+    .nullable()
+    .optional(),
   task_id: z.string().nullable().optional(),
   generation: z
     .record(z.string(), z.union([z.string(), z.number()]))
@@ -54,7 +87,7 @@ export async function request<T>(
   url: string,
   schema: z.ZodType<T>,
   body?: FormData,
-  cloud?: 'gateway' | 'tripo',
+  cloud?: 'gateway' | 'tripo' | 'codex',
 ): Promise<T> {
   const res = await fetch('/api/' + url, {
     method: body ? 'POST' : 'GET',

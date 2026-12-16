@@ -1,5 +1,6 @@
 """Headless CPU triangle rasterization for repeatable image/shape comparisons."""
 
+import json
 import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -198,7 +199,7 @@ def metrics(ref, pred):
     }
 
 
-def align(m, refpath, front=None):
+def align(m, refpath, front=None, target=None):
     # Initial rigid search uses a point z-buffer; refine on triangles. No shape warping.
     N = 96
     a, x = reference(refpath, N)
@@ -227,12 +228,20 @@ def align(m, refpath, front=None):
     building = Path(refpath).parent.name == "villa"
     # A level camera avoids fitting the underside or the roof to the facade.
     elevations = (0,) if building else (0, 8, 16, 24)
+    if target is not None:
+        yaw, pitch = target
+        yawset = range(yaw - 16, yaw + 17, 8)
+        elevations = (pitch,)
     coarse = sorted([(estimate(a, e), a, e) for a in yawset for e in elevations], reverse=True)
     refined = set()
     for _, a, e in coarse[:3]:
         for u in range(a - 8, a + 9, 4):
             for t in range(e - 6, e + 7, 3):
-                if not building or (t == 0 and (front is None or 25 <= u - front[0] <= 52)):
+                if (
+                    target is not None
+                    or not building
+                    or (t == 0 and (front is None or 25 <= u - front[0] <= 52))
+                ):
                     refined.add((u, t))
     best = sorted([(estimate(a, e), a, e) for a, e in refined], reverse=True)
     ref = reference(refpath, 256)
@@ -245,8 +254,14 @@ def evaluate(path, views, out):
     out.mkdir(parents=True, exist_ok=True)
     m = Model(path)
     rows = []
+    hints = Path(path).parent.parent / "poses.json"
+    poses = json.loads(hints.read_text()) if hints.is_file() else []
     for i, view in enumerate(views):
-        pose = align(m, view, rows[0]["angles"] if rows else None)
+        target = None
+        if poses and i:
+            yaw, pitch = poses[i]["angle"]
+            target = (rows[0]["angles"][0] + yaw - poses[0]["angle"][0], pitch)
+        pose = align(m, view, rows[0]["angles"] if rows else None, target)
         ref = reference(view, 384)
         pred = m.render(pose, 384)
         row = dict(angles=[int(x) for x in pose], **metrics(ref, pred))

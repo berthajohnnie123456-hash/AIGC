@@ -13,7 +13,7 @@ from render import Model, basis, interpolate, project, raster, reference, sample
 from scipy.spatial import cKDTree
 
 
-def bake(subject, winner, texture_size=2048):
+def bake(subject, winner, texture_size=2048, staged=False):
     start = time.monotonic()
     folder = OUT / subject / winner
     atlas = np.load(folder / "clean.npz")
@@ -40,9 +40,21 @@ def bake(subject, winner, texture_size=2048):
         raise ValueError("UV atlas too sparse")
     # Visibility is from rendered geometry. No projection through a hidden surface.
     views = []
+    hints = folder.parent / "poses.json"
+    poses = json.loads(hints.read_text()) if hints.is_file() else []
     size = 1024
-    for i, pose in enumerate(angles):
+    cameras = list(angles)
+    if staged and poses:
+        cameras.extend(
+            [[p["angle"][0] - poses[0]["angle"][0], p["angle"][1]] for p in poses[len(angles) :]]
+        )
+    for i, pose in enumerate(cameras):
         rgb, mask = reference(OUT / subject / f"view{i}.png", size)
+        if staged and i == 0:
+            tone = np.median(rgb[mask], axis=0).astype("f")
+        if staged and i >= len(angles):
+            # Generated views may suggest a broad colour, never a sharp edge or face.
+            rgb = cv2.GaussianBlur(rgb, (0, 0), 10)
         pr, fit = project(v, pose, size)
         _, _, z = raster(pr, f, size, size)
         edge = cv2.distanceTransform(mask.astype("uint8"), cv2.DIST_L2, 5)
@@ -70,12 +82,18 @@ def bake(subject, winner, texture_size=2048):
         base = gauss * color + (1 - gauss) * vertex
         # Avoid crushing the shaded side in diffuse previews.
         base = np.clip(base * 1.04 + 5, 0, 255)
+        if staged:
+            # Very low radiance on unseen regions is not a reliable albedo measurement.
+            shade = np.clip(1 - base.mean(1, keepdims=True) / max(1.0, 0.38 * tone.mean()), 0, 1)
+            base += shade * tone * 0.37
         if subject == "sheep" and calibrate:
             bronze = np.array([155.0, 117.0, 80.0])
             shadow = np.clip((115 - base.mean(1, keepdims=True)) / 100, 0.10, 1.0)
             base = base * (1 - 0.64 * shadow) + bronze * (0.64 * shadow)
         total = np.zeros((len(points), 1), "f")
         rgb_sum = np.zeros_like(base)
+        hint_sum = np.zeros_like(base)
+        hint_w = np.zeros_like(total)
         for view, (photo, edge, pose, fit, depth, direction) in enumerate(views):
             projected, _ = project(points, pose, size, fit)
             front = np.clip((normals @ direction - 0.06) / 0.48, 0, 1)
@@ -86,10 +104,21 @@ def bake(subject, winner, texture_size=2048):
             # The front elevation is the anchor; use side evidence mostly on side-facing surfaces.
             if view:
                 vis *= np.clip(1 - (normals @ views[0][-1]) * 1.25, 0.01, 0.7)
+            if poses and poses[view]["origin"] == "generated":
+                if staged and view >= len(angles):
+                    hint_w += vis[:, None]
+                    hint_sum += obs * vis[:, None]
+                    continue
+                vis *= 0.4
             vis = vis[:, None]
             total += vis
             rgb_sum += obs * vis
         weight = np.minimum(total * 0.9, 0.84)
+        if staged:
+            confidence = (
+                np.minimum(hint_w, 0.85) * (0.12 + 0.36 * shade) * np.clip(1 - total * 2, 0, 1)
+            )
+            base = base * (1 - confidence) + hint_sum / np.maximum(hint_w, 1e-6) * confidence
         coverage += int((weight > 0.2).sum())
         out = base * (1 - weight) + rgb_sum / np.maximum(total, 1.0e-6) * weight
         canvas[take][hit] = np.clip(out, 0, 255).astype("uint8")
@@ -119,7 +148,8 @@ def bake(subject, winner, texture_size=2048):
     mesh.apply_translation(-mesh.bounds.mean(0))
     mesh.apply_scale(2 / max(mesh.extents))
     mesh.apply_translation([0, -mesh.bounds[0, 1], 0])
-    mesh.export(OUT / subject / "final.glb", include_normals=True)
+    dest = folder if staged else OUT / subject
+    mesh.export(dest / "final.glb", include_normals=True)
     summary = dict(
         winner=winner,
         angles=angles,
@@ -129,7 +159,7 @@ def bake(subject, winner, texture_size=2048):
         seconds=round(time.monotonic() - start, 2),
         faces=len(f),
     )
-    (OUT / subject / "bake.json").write_text(json.dumps(summary, indent=2))
+    (dest / "bake.json").write_text(json.dumps(summary, indent=2))
     print(summary)
 
 

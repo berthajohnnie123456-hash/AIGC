@@ -19,6 +19,12 @@ if (-not (Test-Path -LiteralPath $uv)) {
 }
 & $uv sync --locked
 if ($LASTEXITCODE -ne 0) { throw 'Python setup failed' }
+if (-not (Test-Path -LiteralPath '.tools/qa/Scripts/python.exe')) {
+    & $uv venv --python .venv/Scripts/python.exe .tools/qa
+    if ($LASTEXITCODE -ne 0) { throw 'Repair environment creation failed' }
+}
+& $uv pip install --python .tools/qa/Scripts/python.exe --no-deps -r quality/requirements-win.lock
+if ($LASTEXITCODE -ne 0) { throw 'Repair dependencies failed' }
 $pnpm = '.tools/pnpm/package/bin/pnpm.cjs'
 if (-not (Test-Path -LiteralPath $pnpm)) {
     $pm = Invoke-RestMethod 'https://registry.npmjs.org/pnpm/10.28.2'

@@ -13,8 +13,33 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def choose_delivery(dst: Path, building: bool, cpu) -> Path:
+    """Keep the baked source and select a new candidate only after re-import."""
+    source = dst / "final.glb"
+    checks = dst / "inspection"
+    try:
+        cpu(
+            "auto_repair",
+            str(source),
+            str(checks),
+            "--category",
+            "building" if building else "auto",
+        )
+        report = json.loads((checks / "report.json").read_text(encoding="utf8"))
+        print(report["reason"])
+        if report["state"] == "accepted" and (checks / "candidate.glb").is_file():
+            return checks / "candidate.glb"
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+        print("Mesh check unavailable, keeping original:", type(exc).__name__)
+    return source
+
+
 def start(
-    images: list[Path], count: int, building: bool = False, prepare_only: bool = False
+    images: list[Path],
+    count: int,
+    building: bool = False,
+    prepare_only: bool = False,
+    auto_repair: bool = True,
 ) -> Path:
     if not 1 <= len(images) <= 2 or not 1 <= count <= 5:
         raise ValueError("Expected 1–2 images, 1–5 candidates")
@@ -72,7 +97,11 @@ def start(
     cpu("bake", name, winner)
     cpu("views", name, "final")
     cpu("check", name)
-    print(dst / "final.glb")
+    selected = choose_delivery(dst, building, cpu) if auto_repair else dst / "final.glb"
+    (dst / "delivery.json").write_text(
+        json.dumps({"selected": selected.relative_to(dst).as_posix(), "auto_repair": auto_repair})
+    )
+    print(selected)
     return folder
 
 
@@ -82,5 +111,6 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, choices=range(1, 6), default=3)
     parser.add_argument("--building", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--no-repair", action="store_true")
     args = parser.parse_args()
-    start(args.views, args.count, args.building, args.prepare_only)
+    start(args.views, args.count, args.building, args.prepare_only, not args.no_repair)

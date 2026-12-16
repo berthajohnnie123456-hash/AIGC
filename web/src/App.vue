@@ -20,6 +20,13 @@ import {
 } from 'lucide-vue-next'
 import { request, health, run, type Run, type Provider } from './api'
 import ModelView from './ModelView.vue'
+import RepairReport from './RepairReport.vue'
+import RetopoPanel from './RetopoPanel.vue'
+const autoRepair = ref(true),
+  repairReady = ref(false),
+  glbMax = ref(128),
+  category = ref('auto'),
+  glbPicker = ref<HTMLInputElement>()
 const demo = ref<Run>(),
   current = ref<Run>(),
   recent = ref<Run[]>([]),
@@ -38,10 +45,18 @@ const mode = ref<Provider>('trellis'),
   cloudReady = ref(false),
   gatewayReady = ref(false),
   region = ref('')
-const names = { trellis: 'TRELLIS 本地', tripo: 'Tripo 官方', gateway: 'Tripo 网关', mock: '模拟示例' }
+const names = {
+  codex: 'Codex 代码建模',
+  trellis: 'TRELLIS 本地',
+  tripo: 'Tripo 官方',
+  gateway: 'Tripo 网关',
+  mock: '模拟示例',
+  repair: '本地网格修复',
+}
 const notices = computed(
   () =>
     ({
+      codex: 'Codex 根据参考图编写 Three.js 模型。本机检查几何后转译成 .blend，复检 UV、贴图与拓扑。',
       trellis: localReady.value
         ? '图片仅在本机处理，使用 RTX 4060 生成带顶点色的网格。'
         : 'TRELLIS 未连接。启动 start-trellis.cmd 后刷新状态。',
@@ -57,7 +72,14 @@ const notices = computed(
 let timer: number | undefined
 const progress = ref('')
 const round = computed(() => current.value?.rounds[index.value])
-const url = computed(() => '/api/runs/' + current.value?.id + '/' + round.value?.model_path)
+const patch = ref<{ base: string; model: string }>()
+const linkedId = new URLSearchParams(location.search).get('retopo')
+const patchBase = computed(() => '/api/runs/' + current.value?.id + '/retopo/' + round.value?.iteration)
+const url = computed(() =>
+  patch.value?.base === patchBase.value
+    ? patch.value.model
+    : '/api/runs/' + current.value?.id + '/' + round.value?.model_path,
+)
 const metrics = [
   ['iou', '轮廓 IoU'],
   ['ssim', '结构相似度 SSIM'],
@@ -76,9 +98,19 @@ const states = {
 const status = computed(() =>
   !current.value
     ? ''
-    : round.value && index.value < current.value.rounds.length - 1
-      ? '待修订'
-      : states[current.value.status],
+    : current.value.repair && current.value.status !== 'running'
+      ? {
+          pending: '待检测',
+          checked: '已检测',
+          accepted: '修复通过',
+          reverted: '已回退',
+          clean: '已跳过',
+          failed: '保留原版',
+          review: '待复核',
+        }[current.value.repair.state]
+      : round.value && index.value < current.value.rounds.length - 1
+        ? '待修订'
+        : states[current.value.status],
 )
 function clearFile() {
   if (preview.value) URL.revokeObjectURL(preview.value)
@@ -87,6 +119,7 @@ function clearFile() {
 }
 function choose(r?: Run) {
   if (!r || busy.value) return
+  if (current.value?.id !== r.id) patch.value = undefined
   clearFile()
   current.value = r
   index.value = Math.max(0, r.rounds.length - 1)
@@ -97,6 +130,9 @@ function choose(r?: Run) {
 async function refresh() {
   const info = await request('health', health)
   max.value = info.max_mb
+  repairReady.value = info.repair_ready
+  if (!repairReady.value) autoRepair.value = false
+  glbMax.value = info.glb_mb
   localReady.value = info.trellis
   cloudReady.value = info.tripo
   gatewayReady.value = info.gateway
@@ -144,7 +180,14 @@ async function init() {
     demo.value = sample
     recent.value = list
     online.value = true
-    choose(list.find((r) => r.status === 'running') ?? list[0] ?? sample)
+    const params = new URLSearchParams(location.search)
+    const id = params.get('retopo')
+    if (id && /^[a-f0-9]{32}$/.test(id)) {
+      const chosen = await request('runs/' + id, run)
+      choose(chosen)
+      const it = chosen.rounds.findIndex((r) => r.iteration === Number(params.get('iteration')))
+      if (it >= 0) index.value = it
+    } else choose(list.find((r) => r.status === 'running') ?? list[0] ?? sample)
   } catch {
     error.value = '无法读取本地任务，请检查服务后重试'
   }
@@ -152,17 +195,20 @@ async function init() {
 async function generate(resume = false) {
   if (busy.value) return
   const target = resume ? current.value!.mode : mode.value
-  const cloud = target === 'tripo' || target === 'gateway' ? target : undefined
+  if (target === 'repair' || (!file.value && current.value?.mode === 'repair' && !resume)) return
+  const cloud = target === 'tripo' || target === 'gateway' || target === 'codex' ? target : undefined
   if (
     cloud &&
     !window.confirm(
-      resume
-        ? '仅查询并下载已有的 Tripo 结果，不重新提交。' +
+      target === 'codex'
+        ? '将所选图片发送至 Codex，使用已登录的 ChatGPT 账户额度生成代码模型。是否继续？'
+        : resume
+          ? '仅查询并下载已有的 Tripo 结果，不重新提交。' +
             (target === 'gateway' ? '将通过明文 HTTP 向 47.120.44.134 发送令牌。' : '') +
             '是否继续？'
-        : target === 'gateway'
-          ? '将通过明文 HTTP 向 47.120.44.134 发送当前参考图和鉴权令牌，创建 1 次可能收费的任务（v3.1、50 万面、2K）。是否继续？'
-          : '将当前参考图片上传至 Tripo ' + region.value + ' 并创建一次可能收费的任务。是否继续？',
+          : target === 'gateway'
+            ? '将通过明文 HTTP 向 47.120.44.134 发送当前参考图和鉴权令牌，创建 1 次可能收费的任务（v3.1、50 万面、2K）。是否继续？'
+            : '将当前参考图片上传至 Tripo ' + region.value + ' 并创建一次可能收费的任务。是否继续？',
     )
   )
     return
@@ -178,7 +224,13 @@ async function generate(resume = false) {
       body.append('file', await res.blob(), current.value.name)
     }
     const result = await request(
-      resume ? 'runs/' + current.value!.id + '/resume' : 'runs?mode=' + target,
+      resume
+        ? 'runs/' + current.value!.id + '/resume'
+        : 'runs?mode=' +
+            target +
+            (target === 'trellis'
+              ? '&auto_repair=' + autoRepair.value + '&category=' + category.value
+              : ''),
       run,
       body,
       cloud,
@@ -190,6 +242,50 @@ async function generate(resume = false) {
     error.value = err instanceof Error ? err.message : '生成失败，请重试'
     busy.value = false
   }
+}
+async function repair(imported?: File, checkOnly = false) {
+  if (busy.value || !repairReady.value) return
+  const body = new FormData()
+  const params = new URLSearchParams({ category: category.value, check_only: String(checkOnly) })
+  if (imported) {
+    if (!imported.name.toLowerCase().endsWith('.glb') || imported.size > glbMax.value * 1024 * 1024) {
+      error.value = '请选择 ' + glbMax.value + ' MB 以内的 GLB'
+      return
+    }
+    body.append('file', imported)
+  } else {
+    if (!current.value || !round.value) return
+    params.set('source_id', current.value.id)
+    params.set('iteration', String(round.value.iteration))
+  }
+  progress.value = '正在本机创建独立版本…'
+  busy.value = true
+  error.value = ''
+  try {
+    if (!imported && patch.value?.base === patchBase.value && !url.value.endsWith('/0/model.glb')) {
+      const active = await fetch(url.value, { signal: AbortSignal.timeout(45000) })
+      if (!active.ok) throw Error('当前局部版本无法读取，已停止全局检测')
+      params.delete('source_id')
+      params.delete('iteration')
+      body.append(
+        'file',
+        await active.blob(),
+        'Forma-' + current.value?.id.slice(0, 8) + '-R' + url.value.split('/').at(-2) + '.glb',
+      )
+    }
+    const next = await request('repairs?' + params.toString(), run, body)
+    recent.value = [next, ...recent.value].slice(0, 50)
+    busy.value = false
+    choose(next)
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : '修复请求失败'
+    busy.value = false
+  }
+}
+function importMesh() {
+  const item = glbPicker.value?.files?.[0]
+  if (item) void repair(item)
+  if (glbPicker.value) glbPicker.value.value = ''
 }
 onMounted(init)
 onBeforeUnmount(() => {
@@ -225,10 +321,11 @@ onBeforeUnmount(() => {
           </div>
           <div class="photo" @dragover.prevent @drop.prevent="select($event.dataTransfer?.files[0])">
             <img
-              v-if="current"
-              :src="preview || '/api/runs/' + current.id + '/input.png'"
+              v-if="preview || (current && current.mode !== 'repair')"
+              :src="preview || '/api/runs/' + current?.id + '/input.png'"
               alt="输入参考图"
             />
+            <div v-else class="mesh-placeholder"><Box />本地模型 · 无参考图</div>
             <button class="swap" :disabled="busy" @click="picker?.click()"><Upload />更换图片</button>
           </div>
           <input ref="picker" type="file" accept="image/png,image/jpeg" hidden @change="change" />
@@ -239,6 +336,7 @@ onBeforeUnmount(() => {
             <label for="backend">生成引擎</label
             ><select id="backend" v-model="mode" :disabled="busy">
               <option value="trellis">TRELLIS · 本地</option>
+              <option value="codex">Codex · Three.js → Blender</option>
               <option value="gateway">Tripo · V9-4 网关</option>
               <option value="tripo">Tripo · 官方</option>
               <option value="mock">模拟示例</option>
@@ -247,13 +345,19 @@ onBeforeUnmount(() => {
               <RefreshCw />
             </button>
           </div>
+          <label v-if="mode === 'trellis'" class="auto-check"
+            ><input v-model="autoRepair" type="checkbox" :disabled="busy || !repairReady" />
+            生成后自动检测并修复</label
+          >
           <button
             class="primary"
             :disabled="
               busy ||
               !online ||
+              (!file && current?.mode === 'repair') ||
               (mode === 'gateway' && !gatewayReady) ||
               (mode === 'tripo' && !cloudReady) ||
+              (mode === 'codex' && !file) ||
               (mode === 'trellis' && !localReady)
             "
             @click="generate()"
@@ -261,11 +365,13 @@ onBeforeUnmount(() => {
             <LoaderCircle v-if="busy" class="spin" /><Sparkles v-else />{{
               busy
                 ? '正在运行…'
-                : mode === 'gateway'
-                  ? '确认并提交至网关'
-                  : mode === 'tripo'
-                    ? '确认并提交至 Tripo'
-                    : '生成三维模型'
+                : mode === 'codex'
+                  ? '确认并生成代码模型'
+                  : mode === 'gateway'
+                    ? '确认并提交至网关'
+                    : mode === 'tripo'
+                      ? '确认并提交至 Tripo'
+                      : '生成三维模型'
             }}
           </button>
           <p class="note"><Info />{{ notices }}</p>
@@ -283,7 +389,50 @@ onBeforeUnmount(() => {
             继续查询原任务
           </button>
         </section>
-        <section class="card flow">
+        <section class="card mesh-panel">
+          <div class="row">
+            <h2><Layers />网格修复</h2>
+            <small>仅本机</small>
+          </div>
+          <label
+            >修复策略<select v-model="category" :disabled="busy" aria-label="修复策略">
+              <option value="auto">自动识别</option>
+              <option value="sculpture">雕塑 · 曲面</option>
+              <option value="building">建筑 · 棱面</option>
+              <option value="general">通用 · 保守补面</option>
+            </select></label
+          >
+          <input
+            type="file"
+            ref="glbPicker"
+            hidden
+            accept=".glb,model/gltf-binary"
+            @change="importMesh"
+          />
+          <button class="outline" :disabled="busy || !repairReady || !!file" @click="glbPicker?.click()">
+            <Upload />导入 GLB 并检测修复
+          </button>
+          <div class="mesh-actions">
+            <button
+              :disabled="busy || !repairReady || !round || !!file"
+              @click="repair(undefined, true)"
+            >
+              仅检测
+            </button>
+            <button :disabled="busy || !repairReady || !round || !!file" @click="repair()">
+              修复当前版本
+            </button>
+          </div>
+          <p>
+            {{
+              repairReady
+                ? '保留原版，异常时自动回退。支持 ' + glbMax + ' MB 内的静态 GLB。'
+                : '本地修复环境未就绪，请运行 setup.ps1。'
+            }}
+          </p>
+          <div v-if="busy" class="pending" aria-live="polite">{{ progress }}</div>
+        </section>
+        <section class="card flow" v-if="!current?.repair">
           <div class="row">
             <h2><Workflow />执行流程</h2>
             <small v-if="current">{{ names[current.mode] }}</small>
@@ -293,7 +442,12 @@ onBeforeUnmount(() => {
           </div>
           <div v-else-if="current?.status === 'failed'" class="pending">{{ current.reason }}</div>
           <ol v-else-if="current && current.mode !== 'mock'">
-            <li v-for="stage in ['图片校验', '单次模型生成', 'GLB 文件校验']" :key="stage">
+            <li
+              v-for="stage in current.mode === 'codex'
+                ? ['Three.js 建模', '几何完整性检查', 'Blender 转译', 'UV、贴图及拓扑复检']
+                : ['图片校验', '单次模型生成', 'GLB 文件校验']"
+              :key="stage"
+            >
               <i><Check /></i>{{ stage }}<small>已完成</small>
             </li>
           </ol>
@@ -320,16 +474,39 @@ onBeforeUnmount(() => {
           <div class="row">
             <h2><Box />三维预览</h2>
             <div class="spacer"></div>
-            <select v-if="round && current?.mode === 'mock'" v-model="index" aria-label="切换迭代轮次">
+            <select v-if="current?.repair && round" v-model="index" aria-label="预览版本">
+              <option v-for="(r, i) in current.rounds" :key="r.iteration" :value="i">
+                {{ i === 0 ? '原版' : '修复版' }}
+              </option>
+            </select>
+            <select
+              v-else-if="round && current?.mode === 'mock'"
+              v-model="index"
+              aria-label="切换迭代轮次"
+            >
               <option v-for="(r, i) in current?.rounds" :key="r.iteration" :value="i">
                 第 {{ r.iteration }} 轮
               </option>
             </select>
+            <a
+              v-if="round && current?.mode === 'codex'"
+              class="outline"
+              :href="'/api/runs/' + current.id + '/code/model.blend'"
+              download
+              ><Download />.blend</a
+            >
             <a v-if="round" class="outline" :href="url" download><Download />下载 GLB</a>
           </div>
           <ModelView v-if="round" :url="url" :vertex-mesh="current?.mode === 'trellis'" />
           <div v-else class="empty">{{ busy ? progress : current?.reason || '等待加载示例模型' }}</div>
         </section>
+        <RetopoPanel
+          v-if="round && current?.mode === 'trellis' && current.status === 'generated' && !file"
+          :key="patchBase"
+          :base="patchBase"
+          :deep="current.id === linkedId"
+          @model="patch = $event"
+        />
         <section class="card results">
           <div class="row">
             <h2><ChartNoAxesColumn />{{ current?.mode === 'mock' ? '对照评估' : '生成结果' }}</h2>
@@ -339,9 +516,14 @@ onBeforeUnmount(() => {
               查看报告<ChevronRight />
             </button>
           </div>
-          <p v-if="current?.mode !== 'mock'" class="pending">
+          <RepairReport v-if="current?.repair" :key="current.id" :run="current" />
+          <p v-else-if="current?.mode !== 'mock'" class="pending">
             {{ current?.reason }}
-            <span v-if="current?.generation?.seconds">
+            <span v-if="current?.mode === 'codex' && current.generation">
+              · {{ current.generation.objects }} 个实体 · {{ current.generation.triangles }} 个三角面 ·
+              {{ current.generation.textures }} 张内嵌纹理
+            </span>
+            <span v-else-if="current?.generation?.seconds">
               · {{ current.generation.seconds }} 秒 · 峰值 {{ current.generation.peak_mib }} MiB</span
             >
           </p>
@@ -374,21 +556,40 @@ onBeforeUnmount(() => {
       <template v-if="panel === 'history'">
         <p v-if="!recent.length">暂无生成记录，运行一次后会保存在本机。</p>
         <button v-for="r in recent" :key="r.id" class="entry" @click="choose(r)">
-          <img :src="'/api/runs/' + r.id + '/input.png'" alt="" /><span
+          <img v-if="r.mode !== 'repair'" :src="'/api/runs/' + r.id + '/input.png'" alt="" /><Box
+            v-else
+          /><span
             >{{ r.name
             }}<small
               >{{ names[r.mode] }} · {{ new Date(r.created).toLocaleString() }} ·
-              {{ states[r.status] }}</small
+              {{ r.repair && r.status !== 'running' ? r.reason : states[r.status] }}</small
             ></span
           ><ChevronRight />
         </button>
       </template>
       <template v-else-if="current && current.mode !== 'mock'">
         <h3>{{ names[current.mode] }}</h3>
+        <template v-if="current.mode === 'codex'">
+          <p>{{ current.generation?.assumptions }}</p>
+          <p v-if="current.status === 'generated'">按独立实体检查。装配接缝和未见部分需要人工确认。</p>
+          <p
+            v-for="fileName in [
+              'model.mjs',
+              'program.json',
+              'geometry.json',
+              'audit.json',
+              'preview.png',
+            ]"
+            :key="fileName"
+          >
+            <a :href="'/api/runs/' + current.id + '/code/' + fileName" download>{{ fileName }}</a>
+          </p>
+        </template>
         <p>{{ current.reason }}</p>
         <p v-if="current.task_id">Tripo 任务编号 {{ current.task_id }}</p>
         <p v-for="(val, key) in current.generation" :key="key">{{ key }} · {{ val }}</p>
-        <small>未进行相似度或物理检查，需人工验收。</small>
+        <RepairReport v-if="current.repair" :run="current" detailed />
+        <small v-else>未进行相似度或物理检查，需人工验收。</small>
       </template>
       <template v-else-if="current">
         <p>{{ current.reason }}。本报告使用预设数据，未执行真实的视觉分析、渲染或物理检查。</p>

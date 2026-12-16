@@ -1,5 +1,36 @@
 # Forma · 图生三维工作台
 
+## 从 GitHub 恢复工程
+
+仓库包含工作台、Blender 插件、两阶段采样、局部重拓扑、测试及版本锁。私有输入、PPT、密钥、历史任务、安装环境和模型权重不随仓库分发。文档中的历史报告链接和任务编号仅在对应运行目录仍存在时有效。
+
+在 Windows PowerShell 中进入希望存放工程的父目录，使用新的空目录克隆。先按下文「Windows 工作台依赖」准备 Python、Node.js 和 tar。
+
+```powershell
+git clone --branch main https://github.com/berthajohnnie123456-hash/AIGC.git AIGC
+Set-Location -LiteralPath .\AIGC
+git rev-parse HEAD
+.\setup.ps1
+.\.venv\Scripts\python.exe -m pytest tests
+node .tools/pnpm/package/bin/pnpm.cjs --dir web typecheck
+.\.venv\Scripts\python.exe blender/package_addon.py
+```
+
+1. 安装脚本会创建 Windows 虚拟环境、QA 环境和前端发布目录。执行 `start.cmd` 后打开 [工作台](http://127.0.0.1:8000/)。首次启动自动创建相机演示，历史列表应为空。插件安装包位于 `outputs/blender/forma_agent.zip`，已安装同版本插件时可直接连接工作台。
+2. 需要本地 GPU 生成时，在工程根目录按下文「重新部署」执行 `wsl.exe -d ubuntu22 --exec bash inference/install.sh`。安装程序从上游获取源码、权重和 Linux 依赖，校验后创建独立环境。完成后另开窗口执行 `start-trellis.cmd`，检查 [推理服务](http://127.0.0.1:8787/health)。此过程需要网络和可用的 NVIDIA GPU。克隆源码本身不会安装权重。
+3. 本地备份中的基准图片和参考模型可按原相对路径放回。仅在需要私有服务时恢复根目录的 `.env` 和 `tripo_api.txt`，请勿提交这些文件。没有旧配置时可复制 `.env.example` 为 `.env`。PPT 可独立打开，无需放回工程。
+4. 可选的 Codex 补图与代码建模需要已登录的 Codex CLI 和 `start-codex.cmd`。离线 LPIPS 复测另需按 [精修说明](quality/README.md) 准备 SqueezeNet 权重和 LPIPS wheel。两个独立 Three.js 示例的运行和模型导出步骤见 [别墅](european-villa-threejs/README.md) 和 [三羊](three-sheep-sculpture/README.md)。
+
+**[原图叠加与局部重拓扑](./quality/RETOPO.md)**　已生成的 TRELLIS 模型可在三维预览下方打开对照台。支持多视角配准、圈选、Codex 建议、Blender 换边与补孔、逐轮复检和回退。基准报告位于 `outputs/retopo-review/index.html`。
+
+**TRELLIS [极致质量与实测](./quality/EXTREME.md)**　Blender 插件 1.3.0 可手动启用三组空间结构与最多两组精细候选的本地比较。默认仍为精细模式。离线报告位于 `outputs/extreme-final/index.html`。
+
+**新增 [Codex 代码建模路线](./blender/CODE_MODEL.md)**　从一张参考图或同主体拼图生成 Three.js 源码，检查实体和装配后转译成 Blender 工程，回读复检 UV、内嵌纹理及拓扑。入口在 Blender 的 Forma Agent 侧栏和网页的生成引擎菜单。只需工作台与 Codex 桌面服务，无需启动 TRELLIS。
+
+**Codex 六视图**　[操作与实测记录](./blender/VIEWS.md)涵盖单图、拼图和多图拆分、视角补全、复核与 TRELLIS 重建。本机启用时另开 [Codex 图像服务](./start-codex.cmd)。普通本地生成不需要该服务。
+
+**在 Blender 中生成**　参见 [Forma Agent 安装、分阶段预览与实测记录](./blender/README.md)。启动下方两项本机服务后，在 Blender 5.3 的 3D 视图按 `N`，选择「Forma Agent → 连接」。插件和网页共用任务记录。
+
 工作台默认选择本地 TRELLIS。真实引擎单次生成 GLB，支持手动选择 Tripo。模拟模式保留原有 LangGraph 闭环，单独用于调试读图、评估和修订逻辑。真实任务不套用模拟分数，不自动改用付费服务。
 
 ## 本机启动
@@ -8,6 +39,13 @@
 2. 双击 [start.cmd](./start.cmd)，待启动完成后打开 [工作台](http://127.0.0.1:8000/)。两个窗口按 Ctrl+C 可分别停止。若服务已在运行，直接打开链接即可。
 3. 选择 PNG 或 JPG，建议主体完整、背景简洁，优先透明 PNG。默认上传限制 10 MB、2000 万像素。未提供图片时使用内置相机样图。点击「生成三维模型」。先开启工作台时，可用引擎旁的刷新按钮重查推理服务。
 4. 查看生成记录，拖动旋转、滚轮缩放、切换线框或下载当前 GLB。历史记录显示最近 50 次任务，切换历史不会切换生成引擎。标题旁标记的是当前预览的来源。
+
+## 网格检测与修复
+
+- TRELLIS 默认勾选「生成后自动检测并修复」。取消后只保留本次生成结果。手动选择 Tripo 时不会自动修复或重新提交。
+- 历史记录中打开任意可用版本，选择「仅检测」或「修复当前版本」。工作台会创建独立记录并保留来源。选中待生成图片时，先完成生成或切回历史记录。
+- 在「网格修复」中可直接导入不超过 128 MB 的自包含静态 GLB，无需启动 GPU 服务。可指定雕塑、建筑、通用，默认按几何特征选择。多部件装配和复杂材质优先保留，详见[修复说明](./quality/AUTO_REPAIR.md)。
+- 原模型始终为 V1。复检通过才新增 V2，可在预览区切换和下载，结果区拖动滑杆对比八向白模。未达标时保留 V1 和复核依据。查看[工程待办](./TODO.md)了解后续多视角与 PBR 工作。
 
 ## 本地推理
 
@@ -21,7 +59,7 @@
 
 [微软 TRELLIS](https://github.com/microsoft/TRELLIS) 原始流程要求至少 16 GB 显存。本机 8 GB 版保留 [image-large](https://huggingface.co/microsoft/TRELLIS-image-large) 的两阶段采样与网格解码，使用 [DINOv2](https://github.com/facebookresearch/dinov2) 提取特征，按需依次加载并释放模型。已有透明通道时保留前景，否则用 [U²-Net](https://huggingface.co/f5aiteam/rembg/blob/main/u2net.onnx) 本地去背景。网格解码按负 SDF 顶点筛选相邻体素，并使用 [FlexiCubes](https://github.com/MaxtirError/FlexiCubes) 提取表面。原始代码保留，适配仅作用于生成的 runtime 副本。
 
-输出为 Y 轴朝上、最长边为 2、最低点为 0 的带顶点色 GLB。省略高斯与辐射场解码和高分辨率 UV 纹理烘焙。色彩和局部细节可能与原图有差异。服务不运行 Blender、真实相似度或物理评估。显存占用随输入改变，失败后可释放 GPU 资源、改用透明 PNG 或检查推理日志。不会自动上传至 Tripo。
+推理原版为 Y 轴朝上、最长边为 2、最低点为 0 的带顶点色 GLB。快速路径省略高斯与辐射场解码和高分辨率 UV 纹理烘焙。工作台可在生成后用独立 CPU 进程检测几何、薄层与支撑，未执行实物力学仿真或原图相似度验收。显存占用随输入改变，失败后可释放 GPU 资源、改用透明 PNG 或检查推理日志。不会自动上传至 Tripo。
 
 ## TRELLIS 本地精修
 
@@ -101,13 +139,15 @@ $env:Path = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\node
 | --- | --- |
 | GET /api/health | 本地推理是否就绪、Tripo 密钥是否配置、区域及大小限制 |
 | POST /api/runs | multipart 表单字段 `file`，省略时使用内置样图。查询参数 mode 为 trellis、gateway、tripo 或 mock，省略时为兼容旧调用按 mock 处理。返回 201 和 Run，真实任务轮询 GET 查询。无效格式 400，大小超限 413 |
+| POST /api/repairs | 上传 GLB 字段 `file`，或指定查询参数 `source_id` 和可选的 `iteration`。支持 `category` 与 `check_only`，返回 201 和新任务 |
+| GET /api/runs/{id}/inspection/{side}/{angle} | 同机位白模，side 为 before 或 after，angle 为 0–7。无候选时 after 返回 404 |
 | POST /api/runs/{id}/resume | 仅继续已有云端任务。请求头 X-Forma-Cloud 必须与创建渠道一致，V9-4 用 confirm-gateway，官方 SDK 用 confirm-tripo |
 | GET /api/runs | 最近 50 条运行记录，按新到旧排列 |
 | GET /api/runs/{id} | 单次记录，内置示例的 id 为 `demo` |
-| GET /api/runs/{id}/input.png | 转成 RGB 或 RGBA PNG 的本地输入副本 |
+| GET /api/runs/{id}/input.png | 转成 RGB 或 RGBA PNG 的本地输入副本。纯修复记录没有图片，返回 404 |
 | GET /api/runs/{id}/iter_{n}/model.glb | 从 1 开始的模型轮次。不存在的任务或模型返回 404 |
 
-真实任务状态为 running、generated 或 failed。只有 generated 表明生成了模型，review 仍为 pending。运行时保留日志和本地历史，重启不重提任务。仅使用单进程工作台，避免多个服务并行写同一数据库。API 无鉴权，请勿暴露到公网。
+真实任务状态为 running、generated 或 failed。generated 表明已有可用模型，是否采用修复版取决于 repair.state，review 仍为 pending。运行时保留日志和本地历史，重启不重提任务。仅使用单进程工作台，避免多个服务并行写同一数据库。API 无鉴权，请勿暴露到公网。
 
 ### 运行数据与模拟测试
 
@@ -123,6 +163,8 @@ $env:Path = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\node
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
+.\.tools\qa\Scripts\python.exe quality/auto_tests.py -v
+.\.tools\qa\Scripts\python.exe quality/repair_tests.py -v
 .\.venv\Scripts\ruff.exe check agent configs modules inference tests
 .\.venv\Scripts\ruff.exe format --check agent configs modules inference tests
 node .tools/pnpm/package/bin/pnpm.cjs --dir web lint

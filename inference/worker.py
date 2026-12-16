@@ -131,7 +131,52 @@ def health():
         "model": "microsoft/TRELLIS-image-large",
         "cuda": torch.cuda.is_available(),
         "busy": GPU.locked(),
+        "studio": True,
     }
+
+
+@app.post("/studio/{run_id}")
+def studio(run_id: str):
+    """Use the same GPU lock as /generate. Accept only an existing local job ID."""
+    import re
+    import subprocess
+    import sys
+
+    if not re.fullmatch("[0-9a-f]{32}", run_id):
+        raise HTTPException(400, "Invalid job")
+    root = Path(__file__).resolve().parents[1]
+    job = root / "outputs" / run_id
+    plan = job / "plan.json"
+    if job.resolve() != job or not plan.is_file() or not (job / "input.png").is_file():
+        raise HTTPException(404, "Missing local job")
+    if not GPU.acquire(False):
+        raise HTTPException(409, "GPU busy")
+    try:
+        with (job / "studio-gpu.log").open("xb") as log:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-u",
+                    "inference/quality_batch.py",
+                    str(plan),
+                    "--root",
+                    str(job),
+                    "--live",
+                ],
+                cwd=root,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                timeout=900,
+            )
+        if result.returncode:
+            raise HTTPException(500, "Stage failed")
+        return {"ok": True}
+    except FileExistsError as exc:
+        raise HTTPException(409, "Job already started") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(504, "GPU timeout") from exc
+    finally:
+        GPU.release()
 
 
 @app.post("/generate")
